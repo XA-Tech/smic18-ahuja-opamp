@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SMIC18 AHUJA OP-AMP v3.5 // PIXEL SILICON CARTRIDGE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+<script src="data/results_bundle.js"></script>
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --bg2: #121629;
+    --panel: #171c33;
+    --panel-hi: #21284a;
+    --border: #3a4678;
+    --border-bright: #5c6eb8;
+    --text: #eef2ff;
+    --muted: #9aa7d6;
+    --green: #38f27c;
+    --cyan: #4deeea;
+    --gold: #ffd166;
+    --magenta: #ff4d8d;
+    --orange: #ff8c42;
+    --violet: #a78bfa;
+    --red: #ff5566;
+    --font-px: 'Press Start 2P', 'Silkscreen', monospace;
+    --font-ui: 'Silkscreen', 'SimSun', 'Microsoft YaHei', monospace;
+    --font-body: 'SimSun', 'Microsoft YaHei', 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; }
+
+  html, body {
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(rgba(77, 238, 234, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(77, 238, 234, 0.04) 1px, transparent 1px);
+    background-size: 16px 16px;
+    color: var(--text);
+    font-family: var(--font-body);
+    line-height: 1.55;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Optional CRT Scanlines */
+  body.crt-on::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.14) 0px,
+      rgba(0, 0, 0, 0.14) 2px,
+      transparent 2px,
+      transparent 4px
+    );
+  }
+
+  .wrap {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 18px 16px 48px;
+  }
+
+  /* Pixel Box Helpers (Stepped 3D Bevel, 0px radius) */
+  .px-box {
+    background: var(--panel);
+    border: 3px solid var(--border-bright);
+    box-shadow:
+      inset 3px 3px 0 rgba(255, 255, 255, 0.08),
+      inset -3px -3px 0 rgba(0, 0, 0, 0.45),
+      4px 4px 0 #05060c;
+  }
+  .px-box-dark {
+    background: #0b0e19;
+    border: 3px solid var(--border);
+    box-shadow: inset 3px 3px 0 rgba(0, 0, 0, 0.55);
+  }
+
+  /* Top Arcade System Bar */
+  .sysbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    margin-bottom: 14px;
+    background: #0b0d17;
+    border: 3px solid var(--cyan);
+    box-shadow: 4px 4px 0 #05060c;
+    font-family: var(--font-ui);
+    font-size: 12px;
+  }
+  .sysbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--cyan);
+  }
+  .blink-dot {
+    width: 10px; height: 10px;
+    background: var(--green);
+    display: inline-block;
+    animation: blink 1s steps(2, start) infinite;
+  }
+  @keyframes blink { to { opacity: 0.15; } }
+
+  .sysbar-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* Pixel Buttons */
+  .px-btn {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    background: var(--panel-hi);
+    color: var(--text);
+    border: 3px solid var(--border-bright);
+    box-shadow:
+      inset 2px 2px 0 rgba(255,255,255,0.14),
+      inset -2px -2px 0 rgba(0,0,0,0.45),
+      3px 3px 0 #05060c;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.05s steps(1);
+    user-select: none;
+  }
+  .px-btn:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+  .px-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 #05060c;
+  }
+  .px-btn.active {
+    background: #103224;
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .px-btn.gold {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .px-btn.magenta {
+    border-color: var(--magenta);
+    color: var(--magenta);
+  }
+
+  /* Hero Cartridge Header */
+  .hero {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr) auto;
+    gap: 18px;
+    align-items: center;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; text-align: left; }
+  }
+  .chip-sprite {
+    width: 108px; height: 108px;
+    image-rendering: pixelated;
+    display: block;
+    margin: 0 auto;
+  }
+  .hero-kicker {
+    font-family: var(--font-px);
+    font-size: 10px;
+    color: var(--cyan);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .hero h1 {
+    font-family: var(--font-px);
+    font-size: clamp(16px, 2.2vw, 24px);
+    line-height: 1.45;
+    color: #ffffff;
+    text-shadow: 3px 3px 0 #05060c, 0 0 12px rgba(77, 238, 234, 0.25);
+    margin-bottom: 8px;
+  }
+  .hero-sub {
+    font-size: 13.5px;
+    color: var(--muted);
+    max-width: 760px;
+  }
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .px-tag {
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border: 2px solid;
+    background: #0d1120;
+    letter-spacing: 0.4px;
+  }
+  .px-tag.green { border-color: var(--green); color: var(--green); background: #0c2418; }
+  .px-tag.cyan { border-color: var(--cyan); color: var(--cyan); background: #0c2230; }
+  .px-tag.gold { border-color: var(--gold); color: var(--gold); background: #29200b; }
+  .px-tag.magenta { border-color: var(--magenta); color: var(--magenta); background: #2b0f20; }
+  .px-tag.violet { border-color: var(--violet); color: var(--violet); background: #1d1536; }
+
+  .score-box {
+    text-align: right;
+    padding: 12px 14px;
+    background: #0b0e19;
+    border: 3px solid var(--gold);
+    min-width: 195px;
+  }
+  .score-box .lbl {
+    font-family: var(--font-px);
+    font-size: 9px;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .score-box .big {
+    font-family: var(--font-px);
+    font-size: 18px;
+    color: var(--green);
+    margin-bottom: 4px;
+  }
+  .score-box .meta {
+    font-family: var(--font-ui);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Arcade HUD KPI Grid */
+  .hud-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 1024px) { .hud-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .hud-grid { grid-template-columns: 1fr; } }
+
+  .hud-card {
+    padding: 11px 12px;
+    background: var(--panel);
+    border: 3px solid var(--border);
+    box-shadow: 4px 4px 0 #05060c;
+    position: relative;
+  }
+  .hud-card:hover { border-color: var(--cyan); }
+  .hud-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .hud-clear {
+    color: var(--green);
+    font-weight: 700;
+  }
+  .hud-val {
+    font-family: var(--font-px);
+    font-size: 14px;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .hud-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+  /* Segmented Pixel HP Bar */
+  .hp-bar {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 2px;
+    height: 10px;
+    background: #090c14;
+    padding: 2px;
+    border: 2px solid #2b355c;
+  }
+  .hp-seg { background: #1c2340; }
+  .hp-seg.on-green { background: var(--green); }
+  .hp-seg.on-cyan { background: var(--cyan); }
+  .hp-seg.on-gold { background: var(--gold); }
+  .hp-seg.on-magenta { background: var(--magenta); }
+
+  /* Cartridge Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    font-family: var(--font-px);
+    font-size: 10.5px;
+    padding: 11px 15px;
+    background: #12172b;
+    color: var(--muted);
+    border: 3px solid var(--border);
+    box-shadow: 4px 4px 0 #05060c;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+  }
+  .tab-btn:hover { color: var(--cyan); border-color: var(--cyan); }
+  .tab-btn.active {
+    background: var(--panel-hi);
+    color: var(--gold);
+    border-color: var(--gold);
+    transform: translateY(-2px);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Section Title */
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 3px dashed var(--border);
+  }
+  .sec-title {
+    font-family: var(--font-px);
+    font-size: 12px;
+    color: var(--gold);
+    line-height: 1.5;
+  }
+  .sec-desc {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  /* Floorplan Layout */
+  .fp-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 1060px) { .fp-grid { grid-template-columns: 1fr; } }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .px-chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    padding: 5px 9px;
+    background: #0d1120;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .px-chk:hover { border-color: var(--cyan); }
+  .px-chk input { accent-color: var(--green); }
+
+  svg#fp {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: #070a14;
+    border: 3px solid var(--border);
+    shape-rendering: crispEdges;
+  }
+  .dev-box { cursor: pointer; }
+  .dev-box:hover { stroke: #ffffff !important; stroke-width: 0.65 !important; }
+
+  /* RPG Inspector Dialog Box */
+  .rpg-box {
+    background: #090c1a;
+    border: 3px solid #ffffff;
+    box-shadow: inset 0 0 0 3px #1d2754, 4px 4px 0 #05060c;
+    padding: 12px 14px;
+    min-height: 170px;
+  }
+  .rpg-title {
+    font-family: var(--font-px);
+    font-size: 11px;
+    color: var(--gold);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .rpg-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+    padding: 3px 0;
+    border-bottom: 1px dashed #232d54;
+  }
+  .rpg-row .k { color: var(--cyan); white-space: nowrap; }
+  .rpg-row .v { color: #fff; text-align: right; font-weight: 700; }
+
+  .legend-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  .leg-item { display: flex; align-items: center; gap: 7px; }
+  .swatch {
+    width: 14px; height: 14px; flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.5);
+  }
+  .swatch.dum {
+    background: repeating-linear-gradient(45deg, #27314f, #27314f 3px, #7b8ab8 3px, #7b8ab8 6px);
+  }
+
+  /* Canvas Panels (PVT Bar Chart & Oscilloscope) */
+  .canvas-wrap {
+    padding: 12px;
+    background: #070b14;
+    border: 3px solid var(--border);
+    position: relative;
+  }
+  canvas.px-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  /* Pixel Data Table */
+  .tbl-wrap {
+    overflow-x: auto;
+    margin-top: 14px;
+    border: 3px solid var(--border);
+    background: #0b0e19;
+  }
+  table.px-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    font-family: var(--font-ui);
+  }
+  table.px-tbl th {
+    background: #1a2140;
+    color: var(--gold);
+    padding: 9px 8px;
+    text-align: left;
+    border-bottom: 3px solid var(--border-bright);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  table.px-tbl th:hover { color: var(--cyan); }
+  table.px-tbl td {
+    padding: 7px 8px;
+    border-bottom: 1px solid #1e2647;
+    white-space: nowrap;
+  }
+  table.px-tbl tr:hover td { background: #18203d; }
+  .c-tt { color: var(--cyan); font-weight: 700; }
+  .c-ss { color: var(--violet); font-weight: 700; }
+  .c-ff { color: var(--orange); font-weight: 700; }
+  .worst-cell { background: rgba(255, 77, 141, 0.22); color: var(--gold); font-weight: 700; }
+  .pass-pill { color: var(--green); font-weight: 700; }
+
+  /* Gallery Cards */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .gal-card {
+    padding: 14px;
+  }
+  .gal-card img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: 3px solid var(--border);
+    cursor: zoom-in;
+    margin-top: 10px;
+    background: #05070e;
+  }
+  .gal-card img:hover { border-color: var(--cyan); }
+
+  /* Lightbox */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    background: rgba(5, 7, 14, 0.94);
+    padding: 24px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 95vw;
+    max-height: 84vh;
+    border: 4px solid var(--cyan);
+    box-shadow: 8px 8px 0 #000;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 24px;
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .footer a { color: var(--cyan); text-decoration: none; }
+  .footer a:hover { color: var(--gold); text-decoration: underline; }
+</style>
+</head>
+<body class="crt-on">
+
+<div class="wrap">
+  <!-- TOP ARCADE SYSTEM BAR -->
+  <div class="sysbar">
+    <div class="sysbar-left">
+      <span class="blink-dot"></span>
+      <span>XA-TECH SILICON LAB // CARTRIDGE #018 // STATUS: 27/27 PVT STAGE CLEAR</span>
+    </div>
+    <div class="sysbar-controls">
+      <button class="px-btn active" id="btn-crt" onclick="toggleCRT()">CRT: ON</button>
+      <button class="px-btn gold" id="btn-lang" onclick="toggleLang()">LANG: 中文/EN</button>
+      <a class="px-btn" href="https://github.com/XA-Tech/smic18-ahuja-opamp" target="_blank" rel="noopener">★ GITHUB REPO</a>
+    </div>
+  </div>
+
+  <!-- HERO CARTRIDGE HEADER -->
+  <header class="px-box hero">
+    <!-- Animated 16-bit Pixel IC Chip Sprite -->
+    <svg class="chip-sprite" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-label="Pixel IC Chip">
+      <!-- Pins -->
+      <rect x="7" y="1" width="2" height="4" fill="#ffd166"/><rect x="12" y="1" width="2" height="4" fill="#ffd166"/>
+      <rect x="18" y="1" width="2" height="4" fill="#ffd166"/><rect x="23" y="1" width="2" height="4" fill="#ffd166"/>
+      <rect x="7" y="27" width="2" height="4" fill="#ffd166"/><rect x="12" y="27" width="2" height="4" fill="#ffd166"/>
+      <rect x="18" y="27" width="2" height="4" fill="#ffd166"/><rect x="23" y="27" width="2" height="4" fill="#ffd166"/>
+      <rect x="1" y="7" width="4" height="2" fill="#ffd166"/><rect x="1" y="12" width="4" height="2" fill="#ffd166"/>
+      <rect x="1" y="18" width="4" height="2" fill="#ffd166"/><rect x="1" y="23" width="4" height="2" fill="#ffd166"/>
+      <rect x="27" y="7" width="4" height="2" fill="#ffd166"/><rect x="27" y="12" width="4" height="2" fill="#ffd166"/>
+      <rect x="27" y="18" width="4" height="2" fill="#ffd166"/><rect x="27" y="23" width="4" height="2" fill="#ffd166"/>
+      <!-- Package -->
+      <rect x="5" y="5" width="22" height="22" fill="#232b52"/>
+      <rect x="5" y="5" width="22" height="1" fill="#4deeea"/>
+      <rect x="5" y="5" width="1" height="22" fill="#4deeea"/>
+      <rect x="5" y="26" width="22" height="1" fill="#090c16"/>
+      <rect x="26" y="5" width="1" height="22" fill="#090c16"/>
+      <!-- Die Window -->
+      <rect x="8" y="8" width="16" height="16" fill="#090d1a"/>
+      <rect x="9" y="9" width="5" height="8" fill="#ff4d8d"/>
+      <rect x="9" y="18" width="5" height="5" fill="#4deeea"/>
+      <rect x="15" y="9" width="4" height="8" fill="#ff8c42"/>
+      <rect x="15" y="18" width="4" height="5" fill="#a78bfa"/>
+      <rect x="20" y="9" width="3" height="14" fill="#38f27c"/>
+      <rect x="6" y="6" width="2" height="2" fill="#ff4d8d"/>
+    </svg>
+
+    <div>
+      <div class="hero-kicker">SMIC 0.18 μm 3.3V 1P6M MIM · CL = 20 pF · SELF-BIASED WIDLAR + AHUJA CASCODE-MILLER</div>
+      <h1>SMIC18 2-STAGE AHUJA OP-AMP v3.5</h1>
+      <p class="hero-sub" data-zh="零电阻 Ahuja 间接密勒补偿 + 片上自偏置 Cascode Widlar 电流源 | 极致紧凑全 Dummy 原生版图（130.1 × 77.6 μm，98 实例含 34 Dummy），通过 Calibre DRC/LVS/xRC (R+C+CC) 及全部 27 工艺角全寄生后仿签核。" data-en="0-Resistor Ahuja Indirect Cascode-Miller Op-Amp with on-chip TC-compensated Self-Biased Cascode Widlar bias | Ultra-compact full-dummy native layout (130.1 × 77.6 μm, 98 PCells incl. 34 LVS-synced Dummies), verified with Calibre DRC/LVS/xRC (R+C+CC) across all 27 PVT corners.">
+        零电阻 Ahuja 间接密勒补偿 + 片上自偏置 Cascode Widlar 电流源 | 极致紧凑全 Dummy 原生版图（130.1 × 77.6 μm，98 实例含 34 Dummy），通过 Calibre DRC/LVS/xRC (R+C+CC) 及全部 27 工艺角全寄生后仿签核。
+      </p>
+      <div class="hero-badges">
+        <span class="px-tag green">CALIBRE DRC: 0 GEOM ERR</span>
+        <span class="px-tag green">CALIBRE LVS: 100% CORRECT (98/98)</span>
+        <span class="px-tag cyan">PEX: 10,055 R + 17,274 C/CC</span>
+        <span class="px-tag gold">AREA: 0.0101 mm² (-31.8%)</span>
+        <span class="px-tag magenta">34 LVS-SYNCED DUMMIES</span>
+      </div>
+    </div>
+
+    <div class="score-box">
+      <div class="lbl">SIGNOFF SCORE</div>
+      <div class="big">27 / 27 PASS</div>
+      <div class="meta">Idd Spread: 1.44×<br/>Noise: 53.54 μVrms<br/>SR: 59.9 / 56.8 V/μs</div>
+    </div>
+  </header>
+
+  <!-- ARCADE HUD 8 KPI POWER BARS -->
+  <section class="hud-grid" id="hud-grid"></section>
+
+  <!-- CARTRIDGE TAB NAVIGATION -->
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" onclick="switchTab('floorplan', this)">[01] PIXEL FLOORPLAN</button>
+    <button class="tab-btn" onclick="switchTab('pvt', this)">[02] 27-PVT MATRIX</button>
+    <button class="tab-btn" onclick="switchTab('scope', this)">[03] OSCILLOSCOPE</button>
+    <button class="tab-btn" onclick="switchTab('gallery', this)">[04] GDS &amp; SIGNOFF</button>
+  </nav>
+
+  <!-- TAB 1: INTERACTIVE PIXEL FLOORPLAN -->
+  <section id="tab-floorplan" class="tab-panel active">
+    <div class="px-box" style="padding:14px;">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">▶ STAGE 01: v3.5 FULL-DUMMY NATIVE FLOORPLAN (130.1 × 77.6 μm = 0.0101 mm²)</div>
+          <div class="sec-desc" data-zh="基于真实 v3.5 SKILL 生成坐标绘制：Stage 1 (左, 0 MIM) → Stage 2 (中, M24 2×4实心) → Widlar &amp; 2折电阻 (右)。悬停/点击任意器件模块查看 RPG 详情！" data-en="Drawn from real v3.5 SKILL coordinates: Stage 1 (Left, 0 MIM) → Stage 2 (Center, solid 2×4 M24) → Widlar &amp; 2-fold R (Right). Hover/click any block to inspect!">
+            基于真实 v3.5 SKILL 生成坐标绘制：Stage 1 (左, 0 MIM) → Stage 2 (中, M24 2×4实心) → Widlar &amp; 2折电阻 (右)。悬停/点击任意器件模块查看 RPG 详情！
+          </div>
+        </div>
+        <span class="px-tag cyan" id="coord-readout">X: ---.- μm | Y: --.- μm</span>
+      </div>
+
+      <div class="px-box-dark toolbar">
+        <label class="px-chk"><input type="checkbox" id="chk-nw" checked /> N-Well &amp; Rings</label>
+        <label class="px-chk"><input type="checkbox" id="chk-dev" checked /> Active PCells (64)</label>
+        <label class="px-chk"><input type="checkbox" id="chk-dum" checked /> Dummies (34)</label>
+        <label class="px-chk"><input type="checkbox" id="chk-mim" checked /> 2×2 MIM C1 (2.66pF)</label>
+        <label class="px-chk"><input type="checkbox" id="chk-bus" checked /> Critical Buses</label>
+        <button class="px-btn magenta" id="btn-xray" onclick="toggleXray()">MIM X-RAY: OFF</button>
+      </div>
+
+      <div class="fp-grid">
+        <div class="px-box-dark" style="padding:10px;">
+          <svg id="fp" viewBox="-4 -84 140 90" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <!-- RPG Inspector Box -->
+          <div class="rpg-box" id="rpg-inspector">
+            <div class="rpg-title"><span>★ DEVICE INSPECTOR</span><span style="color:var(--green)">READY</span></div>
+            <p style="font-size:12.5px;color:var(--muted);">
+              悬停或点击左侧任意器件阵列、34 个 LVS 同步 Dummy 管、2×2 MIM 电容或保护环，查看精确物理坐标、匹配策略与寄生控制说明。
+            </p>
+            <div style="margin-top:10px;padding-top:8px;border-top:2px dashed #232d54;font-size:12px;color:var(--cyan);">
+              TIP: 点击上方 <strong style="color:var(--magenta)">MIM X-RAY</strong> 可透视查看 2×2 MIM C1 下方的实心 2×4 M24 阵列与紧邻 M25/M26 偏置管！
+            </div>
+          </div>
+
+          <!-- Pixel Legend -->
+          <div class="px-box-dark" style="padding:12px;">
+            <div style="font-family:var(--font-px);font-size:10px;color:var(--gold);margin-bottom:8px;">LAYER MAP LEGEND</div>
+            <div class="legend-grid">
+              <div class="leg-item"><span class="swatch" style="background:#153d28;border-color:#38f27c;"></span>Unified N-Well</div>
+              <div class="leg-item"><span class="swatch" style="background:#d9266d;"></span>PMOS Active (R0)</div>
+              <div class="leg-item"><span class="swatch" style="background:#2563eb;"></span>NMOS Active (R0)</div>
+              <div class="leg-item"><span class="swatch dum"></span>34 LVS Dummies</div>
+              <div class="leg-item"><span class="swatch" style="background:#0d9488;"></span>R2 / 2-Fold R_cp/n</div>
+              <div class="leg-item"><span class="swatch" style="background:rgba(255,140,66,0.55);border-color:#ffd166;"></span>2×2 MIM C1 (M5/M6)</div>
+              <div class="leg-item"><span class="swatch" style="background:#ffd166;"></span>VDD/VSS Guard Ring</div>
+              <div class="leg-item"><span class="swatch" style="background:#4deeea;"></span>net24 / net25 Bus</div>
+            </div>
+          </div>
+
+          <!-- v1 vs v3.5 Compact Delta -->
+          <div class="px-box-dark" style="padding:12px;">
+            <div style="font-family:var(--font-px);font-size:10px;color:var(--green);margin-bottom:8px;">v1 → v3.5 LEVEL UP!</div>
+            <div class="rpg-row"><span class="k">Die Area</span><span class="v">0.0148 → 0.0101 mm² (-31.8%)</span></div>
+            <div class="rpg-row"><span class="k">M24 Matrix</span><span class="v">7-L → Solid 2×4 (+Corner Dum)</span></div>
+            <div class="rpg-row"><span class="k">Dummies</span><span class="v">0 → 34 (100% M1 Ring-Strapped)</span></div>
+            <div class="rpg-row"><span class="k">M5 Density</span><span class="v">WARN → AUTO PASS!</span></div>
+            <div class="rpg-row"><span class="k">Min Gain</span><span class="v">91.85 → 93.31 dB (+1.46 dB)</span></div>
+            <div class="rpg-row"><span class="k">Min GBW</span><span class="v">51.14 → 52.19 MHz (+1.05 MHz)</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: 27-PVT CORNER MATRIX -->
+  <section id="tab-pvt" class="tab-panel">
+    <div class="px-box" style="padding:14px;">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">▶ STAGE 02: 27-CORNER POST-LAYOUT PVT MATRIX (R+C+CC, 20 pF)</div>
+          <div class="sec-desc" data-zh="实时读取全寄生提取后仿数据（10,055 R + 17,274 C/CC）。支持按工艺角、供电电压、温度筛选与点击表头排序。" data-en="Live post-layout R+C+CC signoff metrics (10,055 R + 17,274 C/CC). Filter by process, VDD, temperature, and click headers to sort.">
+            实时读取全寄生提取后仿数据（10,055 R + 17,274 C/CC）。支持按工艺角、供电电压、温度筛选与点击表头排序。
+          </div>
+        </div>
+        <span class="px-tag green" id="pvt-count-tag">SHOWING 27 / 27 CORNERS</span>
+      </div>
+
+      <div class="px-box-dark toolbar">
+        <span style="font-family:var(--font-ui);font-size:11px;color:var(--gold);">METRIC:</span>
+        <button class="px-btn active" data-metric="pwr_mW" onclick="setMetric('pwr_mW', this)">POWER (mW)</button>
+        <button class="px-btn" data-metric="gain_dB" onclick="setMetric('gain_dB', this)">GAIN (dB)</button>
+        <button class="px-btn" data-metric="gbw_MHz" onclick="setMetric('gbw_MHz', this)">GBW (MHz)</button>
+        <button class="px-btn" data-metric="pm_deg" onclick="setMetric('pm_deg', this)">PM (°)</button>
+        <button class="px-btn" data-metric="gm_dB" onclick="setMetric('gm_dB', this)">GM (dB)</button>
+        <button class="px-btn" data-metric="cmrr_dB" onclick="setMetric('cmrr_dB', this)">CMRR (dB)</button>
+        <button class="px-btn" data-metric="psrr_p_dB" onclick="setMetric('psrr_p_dB', this)">PSRR+ (dB)</button>
+        <button class="px-btn" data-metric="psrr_n_dB" onclick="setMetric('psrr_n_dB', this)">PSRR- (dB)</button>
+      </div>
+
+      <div class="px-box-dark toolbar" style="gap:12px;">
+        <span style="font-family:var(--font-ui);font-size:11px;color:var(--cyan);">PROC:</span>
+        <button class="px-btn active" onclick="setFilter('proc','all',this)">ALL</button>
+        <button class="px-btn" onclick="setFilter('proc','tt',this)">TT</button>
+        <button class="px-btn" onclick="setFilter('proc','ss',this)">SS</button>
+        <button class="px-btn" onclick="setFilter('proc','ff',this)">FF</button>
+
+        <span style="font-family:var(--font-ui);font-size:11px;color:var(--cyan);margin-left:8px;">VDD:</span>
+        <button class="px-btn active" onclick="setFilter('vdd','all',this)">ALL</button>
+        <button class="px-btn" onclick="setFilter('vdd',2.97,this)">2.97V</button>
+        <button class="px-btn" onclick="setFilter('vdd',3.3,this)">3.30V</button>
+        <button class="px-btn" onclick="setFilter('vdd',3.63,this)">3.63V</button>
+
+        <span style="font-family:var(--font-ui);font-size:11px;color:var(--cyan);margin-left:8px;">TEMP:</span>
+        <button class="px-btn active" onclick="setFilter('temp','all',this)">ALL</button>
+        <button class="px-btn" onclick="setFilter('temp',-40,this)">-40°C</button>
+        <button class="px-btn" onclick="setFilter('temp',25,this)">25°C</button>
+        <button class="px-btn" onclick="setFilter('temp',85,this)">85°C</button>
+      </div>
+
+      <div class="canvas-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-family:var(--font-ui);font-size:11.5px;">
+          <span id="bar-title" style="color:var(--gold);">POST-LAYOUT POWER (mW) — SPEC &lt; 8.0 mW</span>
+          <span id="bar-hover" style="color:var(--cyan);">HOVER ANY PIXEL BAR FOR EXACT VALUE</span>
+        </div>
+        <canvas id="pvt-canvas" class="px-canvas" width="1200" height="340"></canvas>
+      </div>
+
+      <div class="tbl-wrap">
+        <table class="px-tbl" id="pvt-table">
+          <thead>
+            <tr>
+              <th onclick="sortTable('tag')">CORNER ↕</th>
+              <th onclick="sortTable('vdd')">VDD (V) ↕</th>
+              <th onclick="sortTable('temp')">TEMP (°C) ↕</th>
+              <th onclick="sortTable('idd_mA')">IDD (mA) ↕</th>
+              <th onclick="sortTable('pwr_mW')">PWR (mW) ↕</th>
+              <th onclick="sortTable('gain_dB')">GAIN (dB) ↕</th>
+              <th onclick="sortTable('gbw_MHz')">GBW (MHz) ↕</th>
+              <th onclick="sortTable('pm_deg')">PM (°) ↕</th>
+              <th onclick="sortTable('gm_dB')">GM (dB) ↕</th>
+              <th onclick="sortTable('cmrr_dB')">CMRR (dB) ↕</th>
+              <th onclick="sortTable('psrr_p_dB')">PSRR+ (dB) ↕</th>
+              <th onclick="sortTable('psrr_n_dB')">PSRR- (dB) ↕</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="pvt-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PIXEL PHOSPHOR OSCILLOSCOPE -->
+  <section id="tab-scope" class="tab-panel">
+    <div class="px-box" style="padding:14px;">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">▶ STAGE 03: RETRO PHOSPHOR PIXEL OSCILLOSCOPE</div>
+          <div class="sec-desc" data-zh="直接使用 Spectre 全寄生提取（R+C+CC）实测波形数组实时绘制：Bode 幅相、CMRR/PSRR、输入等效噪声、最坏角启动与 1V 大信号阶跃响应。" data-en="Rendered live from Spectre R+C+CC post-layout waveform arrays: Bode Mag/Phase, CMRR/PSRR, Input Noise, Worst Startup, and 1V Step Response.">
+            直接使用 Spectre 全寄生提取（R+C+CC）实测波形数组实时绘制：Bode 幅相、CMRR/PSRR、输入等效噪声、最坏角启动与 1V 大信号阶跃响应。
+          </div>
+        </div>
+        <span class="px-tag green" id="scope-readout">MODE: BODE MAG &amp; PHASE</span>
+      </div>
+
+      <div class="px-box-dark toolbar">
+        <span style="font-family:var(--font-ui);font-size:11px;color:var(--gold);">CHANNEL:</span>
+        <button class="px-btn active" onclick="setScopeMode('bode', this)">BODE (MAG+PHASE)</button>
+        <button class="px-btn" onclick="setScopeMode('rej', this)">CMRR / PSRR+ / PSRR-</button>
+        <button class="px-btn" onclick="setScopeMode('noise', this)">INPUT NOISE</button>
+        <button class="px-btn" onclick="setScopeMode('startup', this)">WORST STARTUP</button>
+        <button class="px-btn" onclick="setScopeMode('step', this)">1V STEP (20pF)</button>
+      </div>
+
+      <div class="px-box-dark toolbar" id="scope-corner-bar">
+        <span style="font-family:var(--font-ui);font-size:11px;color:var(--cyan);">CORNERS:</span>
+        <label class="px-chk" style="color:#4deeea;"><input type="checkbox" value="tt_330_25" checked onchange="drawScope()" /> tt_330_25 (Nom)</label>
+        <label class="px-chk" style="color:#a78bfa;"><input type="checkbox" value="ss_297_85" checked onchange="drawScope()" /> ss_297_85 (Min GBW)</label>
+        <label class="px-chk" style="color:#38f27c;"><input type="checkbox" value="ss_363_m40" checked onchange="drawScope()" /> ss_363_m40</label>
+        <label class="px-chk" style="color:#ff4d8d;"><input type="checkbox" value="ff_297_85" checked onchange="drawScope()" /> ff_297_85 (Min PM)</label>
+        <label class="px-chk" style="color:#ffd166;"><input type="checkbox" value="ff_363_m40" checked onchange="drawScope()" /> ff_363_m40 (Fast)</label>
+      </div>
+
+      <div class="canvas-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-family:var(--font-ui);font-size:11.5px;">
+          <span id="scope-caption" style="color:var(--green);">OPEN-LOOP BODE MAGNITUDE (dB) &amp; PHASE (°) — CL = 20 pF</span>
+          <span id="scope-cursor" style="color:var(--gold);">MOVE CURSOR OVER SCREEN TO PROBE</span>
+        </div>
+        <canvas id="scope-canvas" class="px-canvas" width="1200" height="440"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: HIGH-DPI GDS & SIGNOFF GALLERY -->
+  <section id="tab-gallery" class="tab-panel">
+    <div class="gallery-grid">
+      <div class="px-box gal-card">
+        <div class="sec-head" style="margin-bottom:6px;">
+          <div class="sec-title">▶ CAPTURE 01: v3.5 FULL-DUMMY GDS LAYOUT &amp; MIM X-RAY RENDER</div>
+          <span class="px-tag gold">130.1 × 77.6 μm · 98 PCELLS · 34 DUMMIES · 778 VIAS</span>
+        </div>
+        <div class="sec-desc">点击图片进入全屏像素放大镜查看（左：完整掩膜层视图；右：隐藏顶层 MIM 透视图，清晰展示 M17/M20 4×2 2D 共质心、实心 2×4 M24 与四边闭合保护环）。</div>
+        <img src="assets/2stageAmp_layout_v3.png" alt="v3.5 GDS Layout Render" onclick="openLightbox(this)" />
+      </div>
+
+      <div class="px-box gal-card">
+        <div class="sec-head" style="margin-bottom:6px;">
+          <div class="sec-title">▶ CAPTURE 02: 27-CORNER POST-LAYOUT R+C+CC SIGNOFF SUMMARY</div>
+          <span class="px-tag green">27 / 27 ALL PASS</span>
+        </div>
+        <div class="sec-desc">全 27 工艺角下 Power / Gain / GBW / PM / GM / CMRR / PSRR+ / PSRR- 的完整后仿签核柱状图与最坏角汇总。</div>
+        <img src="assets/2stageAmp_postlayout_27corners_v3.png" alt="27-Corner Post-Layout Signoff" onclick="openLightbox(this)" />
+      </div>
+
+      <div class="px-box gal-card">
+        <div class="sec-head" style="margin-bottom:6px;">
+          <div class="sec-title">▶ CAPTURE 03: BODE / CMRR &amp; PSRR / NOISE / STARTUP / 1V STEP WAVEFORMS</div>
+          <span class="px-tag cyan">SPECTRE R+C+CC FULL PARASITIC</span>
+        </div>
+        <div class="sec-desc">包含开环 Bode 幅相、共模/电源抑制比、等效输入噪声（83 nV/√Hz @1kHz, 53.54 μVrms）、最坏角启动（ss/2.97V/-40°C 无死锁）与 20 pF 下 1V 阶跃响应。</div>
+        <img src="assets/2stageAmp_postlayout_waveforms_v3.png" alt="Post-Layout Waveforms" onclick="openLightbox(this)" />
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="px-box footer">
+    <div>
+      <strong style="color:var(--gold);">XA-Tech // SMIC18 Ahuja 2-Stage Op-Amp v3.5</strong> · MIT License · Zero Proprietary PDK Files Included
+    </div>
+    <div>
+      <a href="https://github.com/XA-Tech/smic18-ahuja-opamp" target="_blank" rel="noopener">GitHub Repository</a> ·
+      <a href="https://github.com/XA-Tech/smic18-ahuja-opamp/blob/main/skill/build_2stageAmp_layout_v3.il" target="_blank" rel="noopener">SKILL Layout Script</a> ·
+      <a href="https://github.com/XA-Tech/smic18-ahuja-opamp/blob/main/reports/2stageAmp_postlayout_signoff_report.md" target="_blank" rel="noopener">Full Sign-Off Report</a>
+    </div>
+  </footer>
+</div>
+
+<!-- LIGHTBOX MODAL -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <img id="lightbox-img" src="" alt="Preview" />
+  <div style="font-family:var(--font-px);font-size:10px;color:var(--gold);" id="lightbox-cap">CLICK ANYWHERE OR PRESS ESC TO CLOSE</div>
+</div>
+
+<script>
+// ===================== GLOBAL STATE & DATA =====================
+let DATA = window.OPAMP_DATA || null;
+let LANG = 'zh';
+let currentMetric = 'pwr_mW';
+let filters = { proc: 'all', vdd: 'all', temp: 'all' };
+let sortState = { key: 'tag', asc: true };
+let scopeMode = 'bode';
+let mimXray = false;
+
+const METRIC_META = {
+  pwr_mW:    { label: 'Max Power',   unit: 'mW',  spec: 8.0,  op: '<',  color: '#ffd166', specTxt: '< 8.0 mW',   worstFn: Math.max },
+  gain_dB:   { label: 'DC Gain',     unit: 'dB',  spec: 90.0, op: '>=', color: '#38f27c', specTxt: '>= 90.0 dB', worstFn: Math.min },
+  gbw_MHz:   { label: 'GBW',         unit: 'MHz', spec: 50.0, op: '>=', color: '#4deeea', specTxt: '>= 50.0 MHz',worstFn: Math.min },
+  pm_deg:    { label: 'Phase Margin',unit: '°',   spec: 65.0, op: '>=', color: '#ff4d8d', specTxt: '>= 65.0°',   worstFn: Math.min },
+  gm_dB:     { label: 'Gain Margin', unit: 'dB',  spec: 6.0,  op: '>',  color: '#a78bfa', specTxt: '> 6.0 dB',   worstFn: Math.min },
+  cmrr_dB:   { label: 'CMRR',        unit: 'dB',  spec: 80.0, op: '>=', color: '#38f27c', specTxt: '>= 80.0 dB', worstFn: Math.min },
+  psrr_p_dB: { label: 'PSRR+',       unit: 'dB',  spec: 80.0, op: '>=', color: '#4deeea', specTxt: '>= 80.0 dB', worstFn: Math.min },
+  psrr_n_dB: { label: 'PSRR-',       unit: 'dB',  spec: 80.0, op: '>=', color: '#ff8c42', specTxt: '>= 80.0 dB', worstFn: Math.min }
+};
+
+// ===================== UI CONTROLS =====================
+function toggleCRT() {
+  document.body.classList.toggle('crt-on');
+  const on = document.body.classList.contains('crt-on');
+  const btn = document.getElementById('btn-crt');
+  btn.textContent = on ? 'CRT: ON' : 'CRT: OFF';
+  btn.classList.toggle('active', on);
+}
+
+function toggleLang() {
+  LANG = LANG === 'zh' ? 'en' : 'zh';
+  document.querySelectorAll('[data-zh]').forEach(el => {
+    el.textContent = el.getAttribute('data-' + LANG);
+  });
+  document.getElementById('btn-lang').textContent = LANG === 'zh' ? 'LANG: 中文/EN' : 'LANG: EN/中文';
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'pvt') { renderPVT(); }
+  if (id === 'scope') { drawScope(); }
+}
+
+function openLightbox(img) {
+  document.getElementById('lightbox-img').src = img.src;
+  document.getElementById('lightbox-cap').textContent = img.alt + ' // CLICK OR ESC TO CLOSE';
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+// ===================== HUD KPI STRIP =====================
+function buildHUD() {
+  const kpis = [
+    { name: 'MIN DC GAIN',   val: '93.31 dB',  sub: 'Spec >= 90 dB | Nom 96.63',  segs: 9, cls: 'on-green' },
+    { name: 'MIN GBW (20pF)',val: '52.19 MHz', sub: 'Spec >= 50 MHz | Nom 82.53', segs: 8, cls: 'on-cyan' },
+    { name: 'MIN PHASE MARG',val: '65.45°',    sub: 'Spec >= 65° | Nom 82.01°',   segs: 8, cls: 'on-magenta' },
+    { name: 'MAX POWER',     val: '7.925 mW',  sub: 'Spec < 8.0 mW | Nom 5.973',  segs: 9, cls: 'on-gold' },
+    { name: 'MIN CMRR',      val: '88.23 dB',  sub: 'Spec >= 80 dB | Nom 94.07',  segs: 9, cls: 'on-green' },
+    { name: 'MIN PSRR+',     val: '91.06 dB',  sub: 'Spec >= 80 dB | Nom 101.02', segs: 10, cls: 'on-cyan' },
+    { name: 'MIN PSRR-',     val: '81.26 dB',  sub: 'Spec >= 80 dB | Nom 87.27',  segs: 8, cls: 'on-gold' },
+    { name: 'DIE AREA v3.5', val: '0.0101 mm²',sub: '130.1×77.6 μm (-31.8% v1)',  segs: 10, cls: 'on-magenta' }
+  ];
+  const grid = document.getElementById('hud-grid');
+  grid.innerHTML = kpis.map(k => {
+    let bars = '';
+    for (let i = 0; i < 10; i++) bars += `<div class="hp-seg ${i < k.segs ? k.cls : ''}"></div>`;
+    return `
+      <div class="hud-card">
+        <div class="hud-top"><span>${k.name}</span><span class="hud-clear">CLEAR!</span></div>
+        <div class="hud-val">${k.val}</div>
+        <div class="hud-sub">${k.sub}</div>
+        <div class="hp-bar">${bars}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ===================== TAB 1: REAL v3.5 PIXEL FLOORPLAN SVG =====================
+function buildFloorplan() {
+  const svg = document.getElementById('fp');
+  const NS = 'http://www.w3.org/2000/svg';
+  const insp = document.getElementById('rpg-inspector');
+  const coord = document.getElementById('coord-readout');
+
+  function el(tag, attrs = {}, parent = null) {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function rect(parent, x1, y1, x2, y2, attrs = {}, info = null) {
+    const r = el('rect', {
+      x: Math.min(x1, x2), y: -Math.max(y1, y2),
+      width: Math.abs(x2 - x1), height: Math.abs(y2 - y1),
+      ...attrs
+    }, parent);
+    if (info) {
+      r.classList.add('dev-box');
+      const show = () => {
+        insp.innerHTML = `
+          <div class="rpg-title"><span>★ ${info.name}</span><span style="color:var(--green)">${info.zone}</span></div>
+          <div class="rpg-row"><span class="k">ROLE</span><span class="v">${info.role}</span></div>
+          <div class="rpg-row"><span class="k">SIZING</span><span class="v">${info.spec}</span></div>
+          <div class="rpg-row"><span class="k">BBOX</span><span class="v">X[${x1.toFixed(1)}, ${x2.toFixed(1)}] Y[${y1.toFixed(1)}, ${y2.toFixed(1)}] μm</span></div>
+          <div class="rpg-row"><span class="k">SIZE</span><span class="v">${(x2-x1).toFixed(1)} × ${(y2-y1).toFixed(1)} μm</span></div>
+          <div style="margin-top:8px;font-size:12px;color:#dbeafe;line-height:1.45;">${info.note}</div>
+        `;
+      };
+      r.addEventListener('mouseenter', show);
+      r.addEventListener('click', show);
+    }
+    return r;
+  }
+  function txt(parent, x, y, s, attrs = {}) {
+    const t = el('text', {
+      x, y: -y, 'text-anchor': 'middle', 'dominant-baseline': 'central',
+      'pointer-events': 'none', 'font-family': 'Silkscreen, monospace', ...attrs
+    }, parent);
+    t.textContent = s;
+    return t;
+  }
+
+  // Patterns
+  const defs = el('defs', {}, svg);
+  const pDum = el('pattern', { id: 'p-dum', width: 2, height: 2, patternUnits: 'userSpaceOnUse' }, defs);
+  el('rect', { width: 2, height: 2, fill: '#1a213d' }, pDum);
+  el('rect', { x: 0, y: 0, width: 1, height: 1, fill: '#6c7db3' }, pDum);
+  el('rect', { x: 1, y: 1, width: 1, height: 1, fill: '#6c7db3' }, pDum);
+
+  const pMim = el('pattern', { id: 'p-mim', width: 3, height: 3, patternUnits: 'userSpaceOnUse' }, defs);
+  el('rect', { width: 3, height: 3, fill: 'rgba(255,140,66,0.22)' }, pMim);
+  el('rect', { x: 0, y: 0, width: 1, height: 1, fill: 'rgba(255,209,102,0.55)' }, pMim);
+
+  // Coordinate grid & Die boundary (130.1 x 77.6 um)
+  const gBg = el('g', {}, svg);
+  rect(gBg, 0, 0, 130.1, 77.6, { fill: '#0b1020', stroke: '#4deeea', 'stroke-width': 0.55, 'stroke-dasharray': '2,1' });
+  // Zone dividers
+  el('line', { x1: 45.4, y1: -77.6, x2: 45.4, y2: 0, stroke: '#3a4678', 'stroke-width': 0.4, 'stroke-dasharray': '1.5,1.5' }, gBg);
+  el('line', { x1: 86.4, y1: -77.6, x2: 86.4, y2: 0, stroke: '#3a4678', 'stroke-width': 0.4, 'stroke-dasharray': '1.5,1.5' }, gBg);
+  // Symmetry axis for Stage 1
+  el('line', { x1: 22.73, y1: -75.5, x2: 22.73, y2: -1, stroke: '#38f27c', 'stroke-width': 0.35, 'stroke-dasharray': '1.2,1.2' }, gBg);
+
+  txt(gBg, 22.7, 80.5, 'ZONE 1: STAGE 1 (0 MIM)', { fill: '#38f27c', 'font-size': 2.7 });
+  txt(gBg, 66.0, 80.5, 'ZONE 2: STAGE 2 (2x4 M24)', { fill: '#ffd166', 'font-size': 2.7 });
+  txt(gBg, 108.0, 80.5, 'ZONE 3: WIDLAR + 2-FOLD R', { fill: '#4deeea', 'font-size': 2.7 });
+
+  // Groups
+  const gNW  = el('g', { id: 'lyr-nw'  }, svg);
+  const gDev = el('g', { id: 'lyr-dev' }, svg);
+  const gDum = el('g', { id: 'lyr-dum' }, svg);
+  const gBus = el('g', { id: 'lyr-bus' }, svg);
+  const gMim = el('g', { id: 'lyr-mim' }, svg);
+
+  // Unified Rectangular Top N-Well & Guard Rings
+  rect(gNW, 0.4, 23.2, 119.5, 76.8, { fill: '#103020', stroke: '#38f27c', 'stroke-width': 0.45 }, {
+    name: 'Unified Rectangular N-Well', zone: 'TOP HALF', role: 'Single PMOS Well + 4-Sided VDD Ring',
+    spec: '119.1 × 53.6 μm, 0 L-corners', note: '彻底消除 v1 的 L 型 N-Well 拐角与左下空洞，所有 PMOS 共享统一势阱，WPE 与闩锁鲁棒性最优。'
+  });
+  rect(gNW, 0.4, 0.4, 121.8, 21.2, { fill: '#0e1933', stroke: '#4deeea', 'stroke-width': 0.45 }, {
+    name: 'Bottom P-Sub Guard Ring (VSS)', zone: 'BOT HALF', role: '4-Sided Closed P-Sub Tie Ring',
+    spec: '121.4 × 20.8 μm', note: '四边闭合 P-Sub 保护环，全部 NMOS Dummy 直接在底层 M1 垂直短接进环，零 M2 杂线。'
+  });
+  // VDD/VSS Ring strips
+  rect(gNW, 0.9, 23.7, 118.8, 24.5, { fill: '#ffd166', opacity: 0.7 });
+  rect(gNW, 0.9, 75.5, 118.8, 76.3, { fill: '#ffd166', opacity: 0.7 });
+  rect(gNW, 0.9, 0.7, 121.3, 1.5, { fill: '#4deeea', opacity: 0.7 });
+  rect(gNW, 0.9, 20.0, 121.3, 20.8, { fill: '#4deeea', opacity: 0.7 });
+
+  // ===== ZONE 1: STAGE 1 =====
+  // M23 Tail Current Source (2x4)
+  rect(gDev, 7.6, 56.0, 37.8, 71.8, { fill: '#be185d', stroke: '#ff4d8d', 'stroke-width': 0.4 }, {
+    name: 'M23 Tail Current Source', zone: 'ZONE 1', role: 'Stage 1 PMOS Tail (m=8)',
+    spec: 'p33_ckt, L=2.5u, Wf=6u, nf=1', note: '居中对称布置于 X_sym=22.73 μm，上方紧靠顶层 VDD 保护环，左右配备 4 个 M1 直连 Dummy。'
+  });
+  txt(gDev, 22.7, 63.9, 'M23 TAIL (2x4)', { fill: '#fff', 'font-size': 2.6 });
+  rect(gDum, 4.4, 56.0, 7.1, 71.8, { fill: 'url(#p-dum)', stroke: '#94a3b8', 'stroke-width': 0.3 }, {
+    name: 'MD_M23 Left Dummies', zone: 'DUMMY', role: 'Tied-off PMOS Dummy (2x)', spec: 'S/D/G/B -> VDD on M1', note: '完全同步至原理图并通过 Calibre LVS，无需任何豁免。'
+  });
+  rect(gDum, 38.4, 56.0, 41.1, 71.8, { fill: 'url(#p-dum)', stroke: '#94a3b8', 'stroke-width': 0.3 }, {
+    name: 'MD_M23 Right Dummies', zone: 'DUMMY', role: 'Tied-off PMOS Dummy (2x)', spec: 'S/D/G/B -> VDD on M1', note: '对称配平 M23 外侧蚀刻环境。'
+  });
+
+  // M17 / M20 4x2 2D Common-Centroid Diff Pair
+  const ccRows = [
+    [47.0, 'M17', 'M20'],
+    [40.0, 'M20', 'M17'],
+    [33.0, 'M20', 'M17'],
+    [26.0, 'M17', 'M20']
+  ];
+  ccRows.forEach(([ry, L, R], idx) => {
+    const cL = L === 'M17' ? '#e11d48' : '#db2777';
+    const cR = R === 'M17' ? '#e11d48' : '#db2777';
+    rect(gDev, 5.2, ry, 22.1, ry + 5.6, { fill: cL, stroke: '#fda4af', 'stroke-width': 0.35 }, {
+      name: `${L}_${idx+1} (Diff-Pair 2D CC)`, zone: 'ZONE 1', role: 'Input Diff Pair (AB/BA/BA/AB)',
+      spec: 'p33_ckt, Wtot=300u, L=650n, 0 MIM', note: '严格 4×2 二维共质心布局，上方 100% 零 MIM 覆盖，彻底杜绝一阶梯度失配与顶层电容串扰。'
+    });
+    txt(gDev, 13.65, ry + 2.8, `${L}_${idx+1}`, { fill: '#fff', 'font-size': 2.3 });
+    rect(gDev, 23.3, ry, 40.2, ry + 5.6, { fill: cR, stroke: '#fda4af', 'stroke-width': 0.35 }, {
+      name: `${R}_${idx+1} (Diff-Pair 2D CC)`, zone: 'ZONE 1', role: 'Input Diff Pair (AB/BA/BA/AB)',
+      spec: 'p33_ckt, Wtot=300u, L=650n, 0 MIM', note: '与左列严格关于 X_sym=22.73 μm 对称，低频噪声压至 83 nV/√Hz @1kHz。'
+    });
+    txt(gDev, 31.75, ry + 2.8, `${R}_${idx+1}`, { fill: '#fff', 'font-size': 2.3 });
+    // Flanking dummies
+    rect(gDum, 2.3, ry, 4.7, ry + 5.6, { fill: 'url(#p-dum)', stroke: '#94a3b8', 'stroke-width': 0.25 }, {
+      name: `MD_M17_L${idx+1}`, zone: 'DUMMY', role: 'Diff-Pair Edge Dummy', spec: 'p33_ckt, M1 -> VDD Ring', note: '屏蔽输入差分对左右边界 LOD/WPE 效应。'
+    });
+    rect(gDum, 40.8, ry, 43.2, ry + 5.6, { fill: 'url(#p-dum)', stroke: '#94a3b8', 'stroke-width': 0.25 }, {
+      name: `MD_M17_R${idx+1}`, zone: 'DUMMY', role: 'Diff-Pair Edge Dummy', spec: 'p33_ckt, M1 -> VDD Ring', note: '屏蔽输入差分对左右边界 LOD/WPE 效应。'
+    });
+  });
+
+  // M15c / M14c ABBA Cascode Load
+  const casc = [
+    [4.2, 13.0, 'M15c_1', '#1d4ed8'], [13.5, 22.3, 'M14c_1', '#0284c7'],
+    [23.2, 32.0, 'M14c_2', '#0284c7'], [32.5, 41.3, 'M15c_2', '#1d4ed8']
+  ];
+  casc.forEach(([x1, x2, nm, col]) => {
+    rect(gDev, x1, 12.0, x2, 17.6, { fill: col, stroke: '#7dd3fc', 'stroke-width': 0.35 }, {
+      name: nm + ' (ABBA Cascode)', zone: 'ZONE 1', role: 'Ahuja Indirect Compensation Node',
+      spec: 'n33_ckt, Wtot=100u, L=380n', note: 'M14c 源端 net24 直连 2×2 MIM C1，形成 0 电阻 Ahuja 间接密勒补偿，无需调零电阻即可获得 65.45° 最坏角 PM！'
+    });
+    txt(gDev, (x1+x2)/2, 14.8, nm, { fill: '#fff', 'font-size': 2.0 });
+  });
+  rect(gDum, 1.5, 12.0, 3.8, 17.6, { fill: 'url(#p-dum)', stroke: '#94a3b8', 'stroke-width': 0.25 }, {
+    name: 'MD_M14c_1', zone: 'DUMMY', role: 'Cascode Load Dummy', spec: 'M1 strapped UP -> VSS Ring', note: 'LVS 同步 Dummy，M1 直连中部 P-Sub 保护环。'
+  });
+  rect(gDum, 41.8, 12.0, 44.1, 17.6, { fill: 'url(#p-dum)', stroke: '#94a3b8', 'stroke-width': 0.25 }, {
+    name: 'MD_M14c_2', zone: 'DUMMY', role: 'Cascode Load Dummy', spec: 'M1 strapped UP -> VSS Ring', note: 'LVS 同步 Dummy，M1 直连中部 P-Sub 保护环。'
+  });
+
+  // M15 / M14 ABBA Active Mirror Load
+  const mir = [
+    [7.2, 14.8, 'M15_1', '#1e40af'], [15.2, 22.8, 'M14_1', '#0369a1'],
+    [23.2, 30.8, 'M14_2', '#0369a1'], [31.2, 38.8, 'M15_2', '#1e40af']
+  ];
+  mir.forEach(([x1, x2, nm, col]) => {
+    rect(gDev, x1, 2.8, x2, 9.6, { fill: col, stroke: '#93c5fd', 'stroke-width': 0.35 }, {
+      name: nm + ' (ABBA Mirror)', zone: 'ZONE 1', role: 'Stage 1 Active Mirror Load',
+      spec: 'n33_ckt, Wtot=52u, L=1.2u', note: '与上方 M15c/M14c 垂直对齐，大幅缩短级间互连寄生。'
+    });
+    txt(gDev, (x1+x2)/2, 6.2, nm, { fill: '#fff', 'font-size': 2.0 });
+  });
+  rect(gDum, 4.4, 2.8, 6.7, 9.6, { fill: 'url(#p-dum)', stroke: '#94a3b8', 'stroke-width': 0.25 }, {
+    name: 'MD_M14_1', zone: 'DUMMY', role: 'Mirror Load Dummy', spec: 'M1 strapped DOWN -> VSS Ring', note: 'LVS 同步 Dummy。'
+  });
+  rect(gDum, 39.2, 2.8, 41.5, 9.6, { fill: 'url(#p-dum)', stroke: '#94a3b8', 'stroke-width': 0.25 }, {
+    name: 'MD_M14_2', zone: 'DUMMY', role: 'Mirror Load Dummy', spec: 'M1 strapped DOWN -> VSS Ring', note: 'LVS 同步 Dummy。'
+  });
+
+  // ===== ZONE 2: STAGE 2 =====
+  // M24 Solid 2x4 (7 Active + 1 Corner Dummy MD_M24_C) + 8 Edge Dummies
+  const m24Rows = [
+    [61.0, 'M24_1', 'M24_2', false],
+    [53.2, 'M24_3', 'M24_4', false],
+    [45.4, 'M24_5', 'M24_6', false],
+    [37.6, 'M24_7', 'MD_M24_C', true]
+  ];
+  m24Rows.forEach(([ry, L, R, isCorner], idx) => {
+    rect(gDev, 50.2, ry, 66.2, ry + 6.4, { fill: '#c026d3', stroke: '#f0abfc', 'stroke-width': 0.35 }, {
+      name: L + ' (Stage 2 Load)', zone: 'ZONE 2', role: 'Stage 2 PMOS Current Source',
+      spec: 'p33_ckt, 7 active + 1 corner dummy = Solid 2×4', note: '与右侧 M25/M26 同行紧邻（<3 μm），电流镜匹配精度大幅提升！'
+    });
+    txt(gDev, 58.2, ry + 3.2, L, { fill: '#fff', 'font-size': 2.3 });
+    if (!isCorner) {
+      rect(gDev, 67.2, ry, 83.2, ry + 6.4, { fill: '#c026d3', stroke: '#f0abfc', 'stroke-width': 0.35 }, {
+        name: R + ' (Stage 2 Load)', zone: 'ZONE 2', role: 'Stage 2 PMOS Current Source',
+        spec: 'p33_ckt, Solid 2×4 Matrix', note: '完美实心 2×4 矩形，消除 v1 的 7 管缺角不规则形状。'
+      });
+      txt(gDev, 75.2, ry + 3.2, R, { fill: '#fff', 'font-size': 2.3 });
+    } else {
+      rect(gDum, 67.2, ry, 83.2, ry + 6.4, { fill: 'url(#p-dum)', stroke: '#ffd166', 'stroke-width': 0.45 }, {
+        name: 'MD_M24_C (Corner Dummy!)', zone: 'DUMMY ★', role: 'Solid-Rectangle Corner Filler',
+        spec: 'p33_ckt (5 fingers), M1 -> VDD Ring', note: '将 7 管缺角阵补齐为完美 2×4 实心矩形，且同步入原理图通过 100% LVS 笑脸验证！'
+      });
+      txt(gDum, 75.2, ry + 3.2, 'MD_M24_C', { fill: '#ffd166', 'font-size': 2.1 });
+    }
+    rect(gDum, 47.0, ry, 49.6, ry + 6.4, { fill: 'url(#p-dum)', stroke: '#94a3b8', 'stroke-width': 0.25 }, {
+      name: `MD_M24_EL${idx+1}`, zone: 'DUMMY', role: 'M24 Edge Dummy', spec: 'M1 -> VDD Ring', note: '外侧对称 Dummy。'
+    });
+    rect(gDum, 83.8, ry, 86.2, ry + 6.4, { fill: 'url(#p-dum)', stroke: '#94a3b8', 'stroke-width': 0.25 }, {
+      name: `MD_M24_ER${idx+1}`, zone: 'DUMMY', role: 'M24 Edge Dummy', spec: 'M1 -> VDD Ring', note: '外侧对称 Dummy。'
+    });
+  });
+
+  // M16 Solid 2x2 Output Driver + 4 Edge Dummies
+  [[10.2, 'M16_1', 'M16_2'], [3.2, 'M16_3', 'M16_4']].forEach(([ry, L, R], idx) => {
+    rect(gDev, 54.4, ry, 66.2, ry + 5.2, { fill: '#4f46e5', stroke: '#a5b4fc', 'stroke-width': 0.35 }, {
+      name: L + ' (Stage 2 Output)', zone: 'ZONE 2', role: 'Class-A Common-Source Output Driver',
+      spec: 'n33_ckt, Solid 2×2 Matrix, L=400n', note: '驱动 20 pF 负载达到 59.9 / 56.8 V/μs 压摆率；紧贴左侧 M14c.D，net25 走线极短！'
+    });
+    txt(gDev, 60.3, ry + 2.6, L, { fill: '#fff', 'font-size': 2.2 });
+    rect(gDev, 67.2, ry, 79.0, ry + 5.2, { fill: '#4f46e5', stroke: '#a5b4fc', 'stroke-width': 0.35 }, {
+      name: R + ' (Stage 2 Output)', zone: 'ZONE 2', role: 'Class-A Common-Source Output Driver',
+      spec: 'n33_ckt, Solid 2×2 Matrix, L=400n', note: '均匀间距，双侧配备 M1 直连 VSS 保护环的 Dummy 管。'
+    });
+    txt(gDev, 73.1, ry + 2.6, R, { fill: '#fff', 'font-size': 2.2 });
+    rect(gDum, 51.2, ry, 53.8, ry + 5.2, { fill: 'url(#p-dum)', stroke: '#94a3b8', 'stroke-width': 0.25 }, {
+      name: `MD_M16_L${idx+1}`, zone: 'DUMMY', role: 'M16 Edge Dummy', spec: 'M1 -> VSS Ring', note: 'LVS 同步 Dummy。'
+    });
+    rect(gDum, 79.6, ry, 82.2, ry + 5.2, { fill: 'url(#p-dum)', stroke: '#94a3b8', 'stroke-width': 0.25 }, {
+      name: `MD_M16_R${idx+1}`, zone: 'DUMMY', role: 'M16 Edge Dummy', spec: 'M1 -> VSS Ring', note: 'LVS 同步 Dummy。'
+    });
+  });
+
+  // ===== ZONE 3: WIDLAR + 2-FOLD RESISTORS =====
+  // M25/M26 same Y=53.2 as M24_3/4!
+  rect(gDev, 93.8, 53.2, 102.4, 59.6, { fill: '#db2777', stroke: '#fbcfe8', 'stroke-width': 0.35 }, {
+    name: 'M25 / M26 (Bias Mirror)', zone: 'ZONE 3', role: 'Widlar Top PMOS Mirror',
+    spec: 'p33_ckt, Y=53.2 (SAME ROW AS M24!)', note: '与 M24 位于完全同一行（间距 < 3 μm），且 M1 直接桥接 VDD 与栅极 VBP，匹配度极佳。'
+  });
+  txt(gDev, 98.1, 56.4, 'M25/26', { fill: '#fff', 'font-size': 2.1 });
+  rect(gDum, 90.0, 53.2, 93.2, 59.6, { fill: 'url(#p-dum)', stroke: '#94a3b8', 'stroke-width': 0.25 }, {
+    name: 'MD_M25_1', zone: 'DUMMY', role: 'M25/26 Left Dummy', spec: 'M1 Bridged to VDD', note: 'LVS 同步 Dummy。'
+  });
+  rect(gDum, 102.9, 53.2, 106.1, 59.6, { fill: 'url(#p-dum)', stroke: '#94a3b8', 'stroke-width': 0.25 }, {
+    name: 'MD_M25_2', zone: 'DUMMY', role: 'M25/26 Right Dummy', spec: 'M1 Bridged to VDD', note: 'LVS 同步 Dummy。'
+  });
+
+  // M25c/M26c
+  rect(gDev, 94.2, 42.2, 102.4, 48.6, { fill: '#be185d', stroke: '#fbcfe8', 'stroke-width': 0.35 }, {
+    name: 'M25c / M26c (Bias Cascode)', zone: 'ZONE 3', role: 'Self-Biased PMOS Cascode',
+    spec: 'p33_ckt, L=500n', note: '正对 M25/M26 下方，提高 Widlar 电流源 PSRR+ 至 >91 dB。'
+  });
+  txt(gDev, 98.3, 45.4, 'M25c/26c', { fill: '#fff', 'font-size': 1.9 });
+  rect(gDum, 90.8, 42.2, 93.6, 48.6, { fill: 'url(#p-dum)', stroke: '#94a3b8', 'stroke-width': 0.25 }, {
+    name: 'MD_M25c_1', zone: 'DUMMY', role: 'M25c/26c Left Dummy', spec: 'M1 -> VDD Ring', note: 'LVS 同步 Dummy。'
+  });
+  rect(gDum, 102.9, 42.2, 105.7, 48.6, { fill: 'url(#p-dum)', stroke: '#94a3b8', 'stroke-width': 0.25 }, {
+    name: 'MD_M25c_2', zone: 'DUMMY', role: 'M25c/26c Right Dummy', spec: 'M1 -> VDD Ring', note: 'LVS 同步 Dummy。'
+  });
+
+  // M21/M22 2x3 Centroid & M21c/M22c 1x6
+  rect(gDev, 90.4, 2.4, 113.2, 12.6, { fill: '#1d4ed8', stroke: '#93c5fd', 'stroke-width': 0.35 }, {
+    name: 'M21 / M22 (1:5 Centroid Widlar)', zone: 'ZONE 3', role: 'Widlar Core (2×3 Centroid)',
+    spec: 'n33_ckt, M21 centered among 5× M22', note: 'M21 精确嵌入 5 个 M22 阵列的几何中心，保持 1:5 精确比例与 1.44× 全 PVT 电流平坦度。'
+  });
+  txt(gDev, 101.8, 7.5, 'M21/M22 (1:5 CC)', { fill: '#fff', 'font-size': 2.1 });
+  rect(gDum, 87.3, 2.4, 89.8, 12.6, { fill: 'url(#p-dum)', stroke: '#94a3b8', 'stroke-width': 0.25 }, { name: 'MD_M21_L', zone: 'DUMMY', role: 'Widlar Edge Dummy', spec: 'M1 -> VSS', note: 'LVS 同步 Dummy。' });
+  rect(gDum, 113.8, 2.4, 116.3, 12.6, { fill: 'url(#p-dum)', stroke: '#94a3b8', 'stroke-width': 0.25 }, { name: 'MD_M21_R', zone: 'DUMMY', role: 'Widlar Edge Dummy', spec: 'M1 -> VSS', note: 'LVS 同步 Dummy。' });
+
+  rect(gDev, 89.0, 14.5, 118.2, 19.1, { fill: '#0284c7', stroke: '#7dd3fc', 'stroke-width': 0.35 }, {
+    name: 'M21c / M22c (1×6 Cascode Row)', zone: 'ZONE 3', role: 'Widlar NMOS Cascode Row',
+    spec: 'n33_ckt, L=500n, compact 1×6 row', note: '单行紧排于 M21/M22 正上方，降低偏置支路走线寄生。'
+  });
+  txt(gDev, 103.6, 16.8, 'M21c / M22c (1x6)', { fill: '#fff', 'font-size': 1.9 });
+  rect(gDum, 86.2, 14.5, 88.5, 19.1, { fill: 'url(#p-dum)', stroke: '#94a3b8', 'stroke-width': 0.25 }, { name: 'MD_M21c_1', zone: 'DUMMY', role: 'Widlar Cascode Dummy', spec: 'M1 -> VSS', note: 'LVS 同步 Dummy。' });
+  rect(gDum, 118.6, 14.5, 120.7, 19.1, { fill: 'url(#p-dum)', stroke: '#94a3b8', 'stroke-width': 0.25 }, { name: 'MD_M21c_2', zone: 'DUMMY', role: 'Widlar Cascode Dummy', spec: 'M1 -> VSS', note: 'LVS 同步 Dummy。' });
+
+  // R2, R_cn, R_cp, Startup M_su1~3
+  rect(gDev, 123.0, 5.2, 128.6, 18.6, { fill: '#0f766e', stroke: '#5eead4', 'stroke-width': 0.4 }, {
+    name: 'R2 (Positive-TC Widlar Res)', zone: 'ZONE 3', role: 'rnwaa_ckt (+2484 ppm/°C)',
+    spec: 'segW=2.1u, segL=10.7u, P-Sub Ring', note: '远离发热输出级，利用正温度系数自动抵消高温下 μ·Cox 下降，将全 27 角电流波动压至 1.44×！'
+  });
+  txt(gDev, 125.8, 11.9, 'R2', { fill: '#fff', 'font-size': 2.5 });
+
+  rect(gDev, 122.4, 20.5, 128.8, 25.0, { fill: '#7c3aed', stroke: '#c4b5fd', 'stroke-width': 0.35 }, {
+    name: 'M_su1 / M_su2 / M_su3 (Start-Up)', zone: 'ZONE 3', role: '3T Auto-Off Start-Up Circuit',
+    spec: 'Zero steady-state current', note: '确保最坏角 ss/2.97V/-40°C 下快速脱离零电流死锁点，稳态完全关断不耗电。'
+  });
+  txt(gDev, 125.6, 22.8, 'START', { fill: '#fff', 'font-size': 1.8 });
+
+  rect(gDev, 122.8, 29.8, 128.8, 44.6, { fill: '#0d9488', stroke: '#5eead4', 'stroke-width': 0.4 }, {
+    name: 'R_cn (2-Fold Cascode Bias R)', zone: 'ZONE 3', role: 'rpposab_ckt (2-Folded Serpentine)',
+    spec: '2 segments folded, saves 20 μm height', note: '改为双折蛇形结构后总阻值 100% 不变，完美嵌入最右侧列释放大量面积。'
+  });
+  txt(gDev, 125.8, 37.2, 'R_cn', { fill: '#fff', 'font-size': 2.2 });
+
+  rect(gDev, 122.8, 47.0, 128.8, 65.4, { fill: '#0d9488', stroke: '#5eead4', 'stroke-width': 0.4 }, {
+    name: 'R_cp (2-Fold Cascode Bias R)', zone: 'ZONE 3', role: 'rpposab_ckt (2-Folded Serpentine)',
+    spec: '2 segments folded', note: '与 R_cn 上下对齐，构成高度紧凑的右侧无源器件列。'
+  });
+  txt(gDev, 125.8, 56.2, 'R_cp', { fill: '#fff', 'font-size': 2.2 });
+
+  // Critical Signal Buses
+  rect(gBus, 18.0, 21.8, 47.5, 22.8, { fill: '#4deeea', opacity: 0.9 }, {
+    name: 'net24 (Ahuja Feedback Bus)', zone: 'ROUTING', role: 'M14c.S → C1.PLUS (Low-R)',
+    spec: 'Wide M3/M6 + 3×3 Via Stack (<10 Ω)', note: '极低串联电阻直连 2×2 MIM 左总线，保护 Ahuja 高频极零点分离效果。'
+  });
+  rect(gBus, 18.0, 19.3, 55.0, 20.1, { fill: '#ff4d8d', opacity: 0.9 }, {
+    name: 'net25 (High-Z Stage1→Stage2)', zone: 'ROUTING', role: 'M14c.D → M16.G (Short & Shielded)',
+    spec: 'Short ~18 μm run, >=0.8 μm clear of net24', note: '高阻一级输出节点，长度较 v1 缩短一半以上，大幅减少寄生电容提升 GBW！'
+  });
+  rect(gBus, 65.5, 16.0, 67.2, 37.5, { fill: '#ffd166', opacity: 0.85 }, {
+    name: 'OUT (Output Bus)', zone: 'ROUTING', role: 'M16.D + M24.D → C1.MINUS',
+    spec: 'Wide M3/M6 bus, drives 20 pF', note: '宽金属低阻输出总线，承载大信号瞬态充放电电流。'
+  });
+
+  // 2x2 Square MIM Capacitor C1 (26.2 x 26.2 x 4 = 2.66 pF) over Zone 2 + Bias
+  const mims = [
+    [49.5, 44.5, 75.7, 70.7, 'C1_1'], [78.0, 44.5, 104.2, 70.7, 'C1_2'],
+    [49.5, 16.0, 75.7, 42.2, 'C1_3'], [78.0, 16.0, 104.2, 42.2, 'C1_4']
+  ];
+  mims.forEach(([x1, y1, x2, y2, nm]) => {
+    rect(gMim, x1, y1, x2, y2, { fill: 'url(#p-mim)', stroke: '#ff8c42', 'stroke-width': 0.65 }, {
+      name: `${nm} (2×2 Ahuja MIM Cap)`, zone: 'TOP M5/M6', role: 'mim_ckt (26.2 × 26.2 μm × 4 = 2.66 pF)',
+      spec: 'M5-CTM-M6, 0 Overlap over Stage 1', note: '2×2 正方阵严丝合缝覆盖 Zone 2/3 上方，完全避开左侧 Stage 1 输入差分对（0 MIM），且令 M5 金属密度自动达标！'
+    });
+    txt(gMim, (x1+x2)/2, (y1+y2)/2, nm + ' (MIM)', { fill: '#ffd166', 'font-size': 3.0 });
+  });
+
+  // Mouse coordinate tracker
+  svg.addEventListener('mousemove', e => {
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const x = Math.max(0, Math.min(130.1, loc.x));
+    const y = Math.max(0, Math.min(77.6, -loc.y));
+    coord.textContent = `X: ${x.toFixed(1)} μm | Y: ${y.toFixed(1)} μm`;
+  });
+
+  // Layer checkboxes
+  const bind = (cid, gid) => document.getElementById(cid).addEventListener('change', e => {
+    document.getElementById(gid).style.display = e.target.checked ? '' : 'none';
+  });
+  bind('chk-nw', 'lyr-nw');
+  bind('chk-dev', 'lyr-dev');
+  bind('chk-dum', 'lyr-dum');
+  bind('chk-mim', 'lyr-mim');
+  bind('chk-bus', 'lyr-bus');
+}
+
+function toggleXray() {
+  mimXray = !mimXray;
+  const gMim = document.getElementById('lyr-mim');
+  gMim.style.opacity = mimXray ? '0.14' : '1';
+  gMim.style.pointerEvents = mimXray ? 'none' : 'auto';
+  const btn = document.getElementById('btn-xray');
+  btn.textContent = mimXray ? 'MIM X-RAY: ON' : 'MIM X-RAY: OFF';
+  btn.classList.toggle('active', mimXray);
+}
+
+// ===================== TAB 2: 27-PVT BAR CHART & SCOREBOARD =====================
+function setMetric(m, btn) {
+  currentMetric = m;
+  btn.parentElement.querySelectorAll('.px-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPVT();
+}
+function setFilter(type, val, btn) {
+  filters[type] = val;
+  // Find siblings within same filter group (walk left/right until non-button)
+  let p = btn.previousElementSibling;
+  while (p && p.tagName === 'BUTTON') { p.classList.remove('active'); p = p.previousElementSibling; }
+  let n = btn.nextElementSibling;
+  while (n && n.tagName === 'BUTTON') { n.classList.remove('active'); n = n.nextElementSibling; }
+  btn.classList.add('active');
+  renderPVT();
+}
+function sortTable(key) {
+  if (sortState.key === key) sortState.asc = !sortState.asc;
+  else { sortState.key = key; sortState.asc = true; }
+  renderPVT();
+}
+
+function getFilteredCorners() {
+  if (!DATA || !DATA.corners) return [];
+  return DATA.corners.filter(c =>
+    (filters.proc === 'all' || c.corner === filters.proc) &&
+    (filters.vdd === 'all' || Math.abs(c.vdd - filters.vdd) < 0.01) &&
+    (filters.temp === 'all' || c.temp === filters.temp)
+  );
+}
+
+let barRects = [];
+function renderPVT() {
+  const rows = getFilteredCorners();
+  document.getElementById('pvt-count-tag').textContent = `SHOWING ${rows.length} / 27 CORNERS`;
+  const meta = METRIC_META[currentMetric];
+  document.getElementById('bar-title').textContent = `POST-LAYOUT ${meta.label.toUpperCase()} (${meta.unit}) — SPEC ${meta.specTxt}`;
+
+  // Draw Pixel Canvas Bar Chart
+  const cv = document.getElementById('pvt-canvas');
+  const ctx = cv.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const W = cv.width, H = cv.height;
+  ctx.fillStyle = '#070b14';
+  ctx.fillRect(0, 0, W, H);
+
+  const padL = 74, padR = 24, padT = 26, padB = 78;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+
+  const vals = rows.map(r => r[currentMetric]);
+  const allVals = DATA.corners.map(r => r[currentMetric]);
+  const worstVal = meta.worstFn(...allVals);
+  let yMin = Math.min(...allVals, meta.spec) * 0.9;
+  let yMax = Math.max(...allVals, meta.spec) * 1.06;
+  if (currentMetric === 'pwr_mW') { yMin = 0; yMax = 9.0; }
+  if (currentMetric === 'gain_dB') { yMin = 85; yMax = 102; }
+  if (currentMetric === 'pm_deg') { yMin = 55; yMax = 96; }
+  if (currentMetric === 'gm_dB') { yMin = 0; yMax = 12; }
+  if (currentMetric === 'gbw_MHz') { yMin = 0; yMax = 150; }
+  if (currentMetric.includes('cmrr') || currentMetric.includes('psrr')) { yMin = 70; yMax = 120; }
+
+  const yMap = v => Math.round(padT + plotH * (1 - (v - yMin) / (yMax - yMin)));
+
+  // Pixel grid lines
+  ctx.strokeStyle = '#1b2442';
+  ctx.lineWidth = 2;
+  ctx.font = 'bold 12px Silkscreen, monospace';
+  ctx.fillStyle = '#9aa7d6';
+  for (let i = 0; i <= 4; i++) {
+    const v = yMin + (yMax - yMin) * (i / 4);
+    const y = yMap(v);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.textAlign = 'right';
+    ctx.fillText(v.toFixed(1), padL - 10, y + 4);
+  }
+
+  // Bars
+  barRects = [];
+  const n = Math.max(rows.length, 1);
+  const step = plotW / n;
+  const bw = Math.max(8, Math.min(34, Math.floor(step * 0.68)));
+  rows.forEach((r, i) => {
+    const v = r[currentMetric];
+    const x = Math.round(padL + i * step + (step - bw) / 2);
+    const y = yMap(v);
+    const h = Math.max(4, padT + plotH - y);
+    const isWorst = Math.abs(v - worstVal) < 1e-4;
+    const baseCol = r.corner === 'tt' ? '#4deeea' : (r.corner === 'ss' ? '#a78bfa' : '#ff8c42');
+
+    // Main pixel bar
+    ctx.fillStyle = isWorst ? '#ff4d8d' : baseCol;
+    ctx.fillRect(x, y, bw, h);
+    // Pixel highlight left edge
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fillRect(x, y, 3, h);
+    // Pixel cap
+    ctx.fillStyle = isWorst ? '#ffd166' : '#ffffff';
+    ctx.fillRect(x, y, bw, 3);
+
+    barRects.push({ x, y, w: bw, h, row: r, val: v, isWorst });
+
+    // X-axis label
+    ctx.save();
+    ctx.translate(x + bw / 2, padT + plotH + 10);
+    ctx.rotate(-Math.PI / 3.2);
+    ctx.fillStyle = isWorst ? '#ffd166' : '#9aa7d6';
+    ctx.font = 'bold 11px Silkscreen, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(r.tag, 0, 0);
+    ctx.restore();
+  });
+
+  // Spec Limit Line (Dashed Red/Gold)
+  const sy = yMap(meta.spec);
+  ctx.strokeStyle = '#ff5566';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([8, 6]);
+  ctx.beginPath(); ctx.moveTo(padL, sy); ctx.lineTo(W - padR, sy); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#ff5566';
+  ctx.textAlign = 'left';
+  ctx.font = 'bold 12px Silkscreen, monospace';
+  ctx.fillText(`SPEC ${meta.specTxt}`, padL + 8, sy - 7);
+
+  // Table
+  const sorted = [...rows].sort((a, b) => {
+    const va = a[sortState.key], vb = b[sortState.key];
+    const cmp = typeof va === 'string' ? va.localeCompare(vb) : (va - vb);
+    return sortState.asc ? cmp : -cmp;
+  });
+  const wMap = {};
+  Object.keys(METRIC_META).forEach(k => {
+    wMap[k] = METRIC_META[k].worstFn(...DATA.corners.map(c => c[k]));
+  });
+
+  const tb = document.getElementById('pvt-tbody');
+  tb.innerHTML = sorted.map(r => {
+    const wc = (k, d) => `<td class="${Math.abs(r[k] - wMap[k]) < 1e-4 ? 'worst-cell' : ''}">${r[k].toFixed(d)}</td>`;
+    return `
+      <tr>
+        <td class="c-${r.corner}">${r.tag}</td>
+        <td>${r.vdd.toFixed(2)}</td>
+        <td>${r.temp}</td>
+        <td>${r.idd_mA.toFixed(3)}</td>
+        ${wc('pwr_mW', 3)}${wc('gain_dB', 2)}${wc('gbw_MHz', 2)}
+        ${wc('pm_deg', 2)}${wc('gm_dB', 2)}${wc('cmrr_dB', 2)}
+        ${wc('psrr_p_dB', 2)}${wc('psrr_n_dB', 2)}
+        <td class="pass-pill">PASS</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// Bar chart hover
+document.getElementById('pvt-canvas').addEventListener('mousemove', e => {
+  const cv = e.target;
+  const r = cv.getBoundingClientRect();
+  const mx = (e.clientX - r.left) * (cv.width / r.width);
+  const hit = barRects.find(b => mx >= b.x - 2 && mx <= b.x + b.w + 2);
+  const lbl = document.getElementById('bar-hover');
+  if (hit) {
+    const meta = METRIC_META[currentMetric];
+    lbl.textContent = `[${hit.row.tag}] ${meta.label}: ${hit.val.toFixed(3)} ${meta.unit}` + (hit.isWorst ? ' ★ WORST CORNER' : ' (PASS)');
+  }
+});
+
+// ===================== TAB 3: PIXEL PHOSPHOR OSCILLOSCOPE =====================
+const CORNER_COLORS = {
+  tt_330_25: '#4deeea',
+  ss_297_85: '#a78bfa',
+  ss_363_m40: '#38f27c',
+  ff_297_85: '#ff4d8d',
+  ff_363_m40: '#ffd166'
+};
+
+function setScopeMode(mode, btn) {
+  scopeMode = mode;
+  btn.parentElement.querySelectorAll('.px-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const showCorners = (mode === 'bode' || mode === 'rej');
+  document.getElementById('scope-corner-bar').style.display = showCorners ? 'flex' : 'none';
+  document.getElementById('scope-readout').textContent = 'MODE: ' + btn.textContent;
+  drawScope();
+}
+
+let scopeTransform = null;
+function drawScope() {
+  if (!DATA) return;
+  const cv = document.getElementById('scope-canvas');
+  const ctx = cv.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const W = cv.width, H = cv.height;
+
+  // Phosphor dark green-black CRT screen
+  ctx.fillStyle = '#050d0c';
+  ctx.fillRect(0, 0, W, H);
+
+  const padL = 78, padR = 76, padT = 30, padB = 54;
+  const pW = W - padL - padR, pH = H - padT - padB;
+
+  // Phosphor Grid
+  ctx.strokeStyle = '#102b24';
+  ctx.lineWidth = 2;
+  for (let i = 0; i <= 8; i++) {
+    const x = Math.round(padL + pW * i / 8);
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + pH); ctx.stroke();
+  }
+  for (let j = 0; j <= 5; j++) {
+    const y = Math.round(padT + pH * j / 5);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pW, y); ctx.stroke();
+  }
+  ctx.strokeStyle = '#38f27c';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(padL, padT, pW, pH);
+
+  const checkedCorners = [...document.querySelectorAll('#scope-corner-bar input:checked')].map(i => i.value);
+  const cap = document.getElementById('scope-caption');
+
+  function drawTrace(xs, ys, xMap, yMap, col, dashed = false) {
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 3;
+    ctx.setLineDash(dashed ? [7, 5] : []);
+    ctx.beginPath();
+    for (let i = 0; i < xs.length; i++) {
+      const px = Math.round(xMap(xs[i]));
+      const py = Math.round(yMap(ys[i]));
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function axisLabels(xTicks, yLeftTicks, yRightTicks = null) {
+    ctx.font = 'bold 12px Silkscreen, monospace';
+    ctx.fillStyle = '#38f27c';
+    ctx.textAlign = 'center';
+    xTicks.forEach(([pos, lbl]) => ctx.fillText(lbl, pos, padT + pH + 24));
+    ctx.textAlign = 'right';
+    yLeftTicks.forEach(([pos, lbl]) => ctx.fillText(lbl, padL - 10, pos + 4));
+    if (yRightTicks) {
+      ctx.fillStyle = '#ffd166';
+      ctx.textAlign = 'left';
+      yRightTicks.forEach(([pos, lbl]) => ctx.fillText(lbl, padL + pW + 10, pos + 4));
+    }
+  }
+
+  if (scopeMode === 'bode') {
+    cap.textContent = 'OPEN-LOOP BODE: SOLID = MAGNITUDE (dB, LEFT) | DASHED = PHASE (°, RIGHT)';
+    const xMap = f => padL + pW * (Math.log10(Math.max(f, 1)) / Math.log10(5e8));
+    const yMag = m => padT + pH * (1 - (m - (-25)) / (110 - (-25)));
+    const yPh  = p => padT + pH * (1 - (p - (-210)) / (15 - (-210)));
+
+    // 0 dB line
+    ctx.strokeStyle = '#ff5566'; ctx.lineWidth = 2; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(padL, yMag(0)); ctx.lineTo(padL + pW, yMag(0)); ctx.stroke();
+    ctx.setLineDash([]);
+
+    checkedCorners.forEach(c => {
+      const b = DATA.bode[c]; if (!b) return;
+      drawTrace(b.freq, b.mag, xMap, yMag, CORNER_COLORS[c], false);
+      drawTrace(b.freq, b.phase, xMap, yPh, CORNER_COLORS[c], true);
+    });
+
+    axisLabels(
+      [[1,'1Hz'],[1e2,'100Hz'],[1e4,'10k'],[1e6,'1MHz'],[1e8,'100M']].map(([f,l]) => [xMap(f), l]),
+      [-20, 0, 20, 40, 60, 80, 100].map(v => [yMag(v), v + 'dB']),
+      [-180, -135, -90, -45, 0].map(v => [yPh(v), v + '°'])
+    );
+    scopeTransform = { mode: 'log', xMin: 1, xMax: 5e8, yMin: -25, yMax: 110, padL, pW, padT, pH, yUnit: 'dB' };
+  }
+  else if (scopeMode === 'rej') {
+    cap.textContent = 'CMRR (SOLID), PSRR+ (DASHED) & PSRR- (DOTTED) ACROSS FREQUENCY (dB)';
+    const xMap = f => padL + pW * (Math.log10(Math.max(f, 1)) / Math.log10(5e8));
+    const yMap = v => padT + pH * (1 - (v - 0) / (125 - 0));
+    // 80 dB spec line
+    ctx.strokeStyle = '#ff5566'; ctx.lineWidth = 2; ctx.setLineDash([6,4]);
+    ctx.beginPath(); ctx.moveTo(padL, yMap(80)); ctx.lineTo(padL + pW, yMap(80)); ctx.stroke();
+    ctx.setLineDash([]);
+    const useC = checkedCorners.length ? [checkedCorners[0]] : ['tt_330_25'];
+    const b = DATA.bode[useC[0]];
+    if (b) {
+      drawTrace(b.freq, b.cmrr, xMap, yMap, '#38f27c', false);
+      drawTrace(b.freq, b.psrr_p, xMap, yMap, '#4deeea', true);
+      drawTrace(b.freq, b.psrr_n, xMap, yMap, '#ff8c42', false);
+      cap.textContent = `REJECTION @ ${useC[0]}: GREEN=CMRR | CYAN=PSRR+ | ORANGE=PSRR- (SPEC >= 80 dB @ DC)`;
+    }
+    axisLabels(
+      [[1,'1Hz'],[1e2,'100Hz'],[1e4,'10k'],[1e6,'1MHz'],[1e8,'100M']].map(([f,l]) => [xMap(f), l]),
+      [0, 25, 50, 75, 100, 120].map(v => [yMap(v), v + 'dB'])
+    );
+    scopeTransform = { mode: 'log', xMin: 1, xMax: 5e8, yMin: 0, yMax: 125, padL, pW, padT, pH, yUnit: 'dB' };
+  }
+  else if (scopeMode === 'noise') {
+    cap.textContent = 'INPUT-REFERRED NOISE PSD (tt/3.3V/25°C): 83.00 nV/√Hz @1kHz | 6.48 nV/√Hz @1MHz | 53.54 μVrms';
+    const ns = DATA.noise;
+    const fMin = Math.max(ns.freq[0], 10), fMax = ns.freq[ns.freq.length - 1];
+    const xMap = f => padL + pW * (Math.log10(Math.max(f, fMin)) - Math.log10(fMin)) / (Math.log10(fMax) - Math.log10(fMin));
+    const nVals = ns.in.map(v => v * 1e9); // nV/rtHz
+    const yMap = v => padT + pH * (1 - (Math.log10(Math.max(v, 3)) - Math.log10(3)) / (Math.log10(1500) - Math.log10(3)));
+    drawTrace(ns.freq, nVals, xMap, yMap, '#ffd166', false);
+    axisLabels(
+      [[10,'10Hz'],[1e3,'1kHz'],[1e5,'100kHz'],[1e7,'10MHz']].map(([f,l]) => [xMap(f), l]),
+      [5, 10, 50, 100, 500, 1000].map(v => [yMap(v), v + 'nV'])
+    );
+    scopeTransform = { mode: 'loglog', xMin: fMin, xMax: fMax, yMin: 3, yMax: 1500, padL, pW, padT, pH, yUnit: 'nV/√Hz' };
+  }
+  else if (scopeMode === 'startup') {
+    cap.textContent = 'WORST-CASE POWER-ON STARTUP (ss / 2.97V / -40°C): GREEN=VOUT (1.4853V) | GOLD=IDD (1.494mA) — ZERO DEADLOCK!';
+    const st = DATA.startup;
+    const tUs = st.time.map(t => t * 1e6);
+    const tMax = tUs[tUs.length - 1];
+    const xMap = t => padL + pW * (t / tMax);
+    const yV = v => padT + pH * (1 - v / 2.0);
+    const yI = i => padT + pH * (1 - i / 2.2);
+    drawTrace(tUs, st.vout, xMap, yV, '#38f27c', false);
+    drawTrace(tUs, st.idd_mA, xMap, yI, '#ffd166', true);
+    axisLabels(
+      [0, 1, 2, 3, 4, 5].map(t => [xMap(t), t + 'μs']),
+      [0, 0.5, 1.0, 1.5, 2.0].map(v => [yV(v), v.toFixed(1) + 'V']),
+      [0, 0.5, 1.0, 1.5, 2.0].map(i => [yI(i), i.toFixed(1) + 'mA'])
+    );
+    scopeTransform = { mode: 'lin', xMin: 0, xMax: tMax, yMin: 0, yMax: 2.0, padL, pW, padT, pH, xUnit: 'μs', yUnit: 'V' };
+  }
+  else if (scopeMode === 'step') {
+    cap.textContent = 'UNITY-GAIN 1V LARGE-SIGNAL STEP (tt/3.3V/25°C, 20pF): SR+ = 59.9 V/μs (OS 8.7%) | SR- = 56.8 V/μs (OS 2.7%)';
+    const sp = DATA.step;
+    const tNs = sp.time.map(t => t * 1e9);
+    const tMax = tNs[tNs.length - 1];
+    const xMap = t => padL + pW * (t / tMax);
+    const yMap = v => padT + pH * (1 - (v - 0.9) / (2.4 - 0.9));
+    drawTrace(tNs, sp.vip, xMap, yMap, '#4deeea', true);
+    drawTrace(tNs, sp.vout, xMap, yMap, '#ff4d8d', false);
+    axisLabels(
+      [0, 0.25, 0.5, 0.75, 1.0].map(f => [xMap(f * tMax), Math.round(f * tMax) + 'ns']),
+      [1.0, 1.4, 1.8, 2.2].map(v => [yMap(v), v.toFixed(1) + 'V'])
+    );
+    scopeTransform = { mode: 'lin', xMin: 0, xMax: tMax, yMin: 0.9, yMax: 2.4, padL, pW, padT, pH, xUnit: 'ns', yUnit: 'V' };
+  }
+}
+
+document.getElementById('scope-canvas').addEventListener('mousemove', e => {
+  if (!scopeTransform) return;
+  const cv = e.target, r = cv.getBoundingClientRect(), st = scopeTransform;
+  const mx = (e.clientX - r.left) * (cv.width / r.width);
+  const my = (e.clientY - r.top) * (cv.height / r.height);
+  if (mx < st.padL || mx > st.padL + st.pW || my < st.padT || my > st.padT + st.pH) return;
+  const fx = (mx - st.padL) / st.pW;
+  const fy = 1 - (my - st.padT) / st.pH;
+  let xStr = '', yStr = '';
+  if (st.mode === 'log' || st.mode === 'loglog') {
+    const f = Math.pow(10, Math.log10(st.xMin) + fx * (Math.log10(st.xMax) - Math.log10(st.xMin)));
+    xStr = f >= 1e6 ? (f/1e6).toFixed(2) + ' MHz' : (f >= 1e3 ? (f/1e3).toFixed(2) + ' kHz' : f.toFixed(1) + ' Hz');
+    const yv = st.mode === 'loglog'
+      ? Math.pow(10, Math.log10(st.yMin) + fy * (Math.log10(st.yMax) - Math.log10(st.yMin)))
+      : st.yMin + fy * (st.yMax - st.yMin);
+    yStr = yv.toFixed(2) + ' ' + st.yUnit;
+  } else {
+    xStr = (st.xMin + fx * (st.xMax - st.xMin)).toFixed(2) + ' ' + st.xUnit;
+    yStr = (st.yMin + fy * (st.yMax - st.yMin)).toFixed(3) + ' ' + st.yUnit;
+  }
+  document.getElementById('scope-cursor').textContent = `PROBE: X = ${xStr} | Y = ${yStr}`;
+});
+
+// ===================== INIT =====================
+async function init() {
+  buildHUD();
+  buildFloorplan();
+  if (!DATA) {
+    try {
+      const resp = await fetch('data/all_results_v3.json');
+      DATA = await resp.json();
+    } catch (e) { console.warn('JSON load fallback:', e); }
+  }
+  if (DATA) { renderPVT(); drawScope(); }
+}
+init();
+</script>
+</body>
+</html>

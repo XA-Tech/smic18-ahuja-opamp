@@ -1,0 +1,34 @@
+# Proprietary PDK, Foundry Mask Data & EDA Databases (NEVER COMMIT)
+*.gds
+*.gds2
+*.oas
+*.oa
+*.cdb
+*.cdslck*
+*.tf
+*.layermap
+*.scs
+*.sp
+*.pex
+*.pxi
+*.net
+*.dat
+*.lic
+*.vmx
+*.vmdk
+
+# Simulation & Verification Outputs
+*.raw/
+*.psf/
+*.log
+*.drc.results
+*.lvs.report*
+*.svdb/
+post_sim*/
+pv/
+
+# OS & Python
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

@@ -1,0 +1,81 @@
+{
+  "block": "IP/2stageAmp",
+  "pdk": "smic18mmrf (0.18um 1.8V/3.3V 1P6M MIM)",
+  "matching_style": "common_centroid",
+  "symmetry_axis": "vertical_X_sym",
+  "uniform_gate_orientation": "R0",
+  "skills_applied": [
+    "vibeic/vibe-ic: analog-layout",
+    "wsunskyr/analog-copilot: analog-matching-constraints",
+    "CATEular/skill: virtuoso-layout",
+    "Erjia-ai/chat-led-analog-ic-design: native-analog-layout"
+  ],
+  "matched_groups": [
+    {
+      "name": "input_diff_pair",
+      "devices": ["M17", "M20"],
+      "model": "p33_ckt",
+      "sizing": "fw=5u, nf=15, m=4, L=650n (Wtot=300u each)",
+      "style": "common_centroid_2D_ABBA_BAAB",
+      "orientation": "R0_uniform",
+      "dummies_per_side": 2,
+      "well_margin_um": 2.0,
+      "notes": "Centered on X_sym; thermally symmetric to M16/M24 heat source; NO MIM cap overlap above gates."
+    },
+    {
+      "name": "active_mirror_load",
+      "devices": ["M15", "M14"],
+      "model": "n33_ckt",
+      "sizing": "fw=6.5u, nf=4, m=2, L=1.2u (Wtot=52u each)",
+      "style": "interdigitated_ABBA",
+      "orientation": "R0_uniform",
+      "dummies_per_side": 2,
+      "notes": "Centered on X_sym directly below M15c/M14c; unified P-sub guard ring."
+    },
+    {
+      "name": "cascode_load_ahuja",
+      "devices": ["M15c", "M14c"],
+      "model": "n33_ckt",
+      "sizing": "fw=5u, nf=10, m=2, L=380n (Wtot=100u each)",
+      "style": "interdigitated_ABBA",
+      "orientation": "R0_uniform",
+      "dummies_per_side": 2,
+      "notes": "Keep net24 (M14c.S -> C1) series R < 10 ohm and net25 (M14c.D -> M16.G) short & shielded from OUT."
+    },
+    {
+      "name": "widlar_nmos_core",
+      "devices": ["M21", "M22", "M21c", "M22c"],
+      "model": "n33_ckt",
+      "sizing": "fw=4u, nf=4, L=1.2u/500n, ratio 1:5 (m=1 vs m=5)",
+      "style": "centroid_preserving_BBABBB",
+      "orientation": "R0_uniform",
+      "dummies_per_side": 2,
+      "notes": "M21 placed at exact centroid of 5x M22 array; cascode M21c/M22c stacked directly above."
+    },
+    {
+      "name": "pmos_bias_and_stage2_mirror",
+      "devices": ["M25", "M26", "M25c", "M26c", "M24"],
+      "model": "p33_ckt",
+      "sizing": "fw=6u, nf=2, L=1.1u (M25/26 m=1, M24 m=35)",
+      "style": "shared_unit_array_with_uniform_WPE_LOD",
+      "orientation": "R0_uniform",
+      "dummies_per_side": 2,
+      "notes": "Shared continuous N-Well & identical SA/SB poly pitch; M25/M26 embedded centrally in bias/output PMOS bank."
+    }
+  ],
+  "isolated_blocks": [
+    {
+      "name": "R2_rnwaa_core",
+      "device": "R2 (rnwaa_ckt, segW=2.1u, segL=10.7u)",
+      "guard_ring": "dedicated_closed_Psub_ring_to_clean_VSS",
+      "notes": "Placed away from high-power M16/M24 heat zone to preserve 1.43x PVT current flatness."
+    },
+    {
+      "name": "C1_ahuja_mim",
+      "device": "C1 (mim_ckt, w=21u, l=21u, m=6, 2.56pF)",
+      "metal_layers": "M5-CTM-M6",
+      "notes": "Wide M5/M6 + multi-via array to net24 & OUT (< 10 ohm); avoid overlapping M17/M20 & net25."
+    }
+  ],
+  "lvs_dummy_waiver": "Add explicit tied-off dummy instances in schematic before Calibre LVS signoff (zero waiver needed, 100% clean LVS)."
+}
