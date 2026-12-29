@@ -14,9 +14,9 @@
 
 # SMIC 0.18 μm 3.3V Ahuja Two-Stage Op-Amp (v3.5 Full-Dummy Layout & Sign-Off)
 
-> **像素风交互式看板 / Interactive Retro Pixel-Art Showcase**: 👉 **[https://xa-tech.github.io/smic18-ahuja-opamp/](https://xa-tech.github.io/smic18-ahuja-opamp/)**
+> **复古像素风交互展示站 / Interactive Retro Pixel-Art Showcase**: 👉 **[https://xa-tech.github.io/smic18-ahuja-opamp/](https://xa-tech.github.io/smic18-ahuja-opamp/)**
 >
-> 支持交互式查看 **v3.5 真实坐标像素版图（含 MIM 透视与器件检视器）**、**27 工艺角全寄生后仿实时筛选与柱状图**、**像素荧光示波器（Bode / CMRR / PSRR / Noise / Startup / 1V Step）** 与 **高分辨率 GDS 渲染图集**。
+> 仓库与展示站内所有版图、原理图及后仿波形均直接采集自 **Cadence Virtuoso IC618（`Shift+F` 全层次展开）** 与 **Cadence ViVA XL** 原生实拍！
 
 ---
 
@@ -34,7 +34,39 @@
 
 ---
 
-## 2. 27 工艺角全寄生 R+C+CC 后仿签核指标（$C_L = 20\text{ pF}$）
+## 2. Cadence Virtuoso IC618 原生版图（`Shift+F` 全层次展开）与原理图
+
+### 2.1 Virtuoso Layout — `Shift+F` 全层次全掩膜层实拍（`130.1 × 77.6 μm`）
+![Virtuoso Layout Shift+F Full Layers](docs/assets/virtuoso_layout_shiftF_full.png)
+
+### 2.2 Virtuoso Layout — `Shift+F` 隐藏顶层 MIM/M5/M6 透视实拍（清晰呈现 4×2 差分对、实心 2×4 M24 与 34 Dummy）
+![Virtuoso Layout Shift+F No-MIM](docs/assets/virtuoso_layout_shiftF_nomim.png)
+
+### 2.3 Virtuoso Schematic — 完整电路原理图（含全部 11 组 LVS 同步 Dummy）
+![Virtuoso Schematic](docs/assets/virtuoso_schematic.png)
+
+---
+
+## 3. Cadence ViVA XL 真实全寄生后仿波形（R+C+CC, $C_L = 20\text{ pF}$）
+
+### 3.1 全 27 工艺角叠加开环 Bode 幅频与相频特性（ViVA XL）
+![ViVA XL 27-Corner Open-Loop Bode](docs/assets/viva_bode_27corners.png)
+
+### 3.2 共模抑制比与电源抑制比 CMRR / PSRR+ / PSRR-（ViVA XL）
+![ViVA XL CMRR PSRR](docs/assets/viva_cmrr_psrr.png)
+
+### 3.3 输入等效噪声谱密度 PSD（`tt/3.3V/25°C`，ViVA XL）
+![ViVA XL Input Noise](docs/assets/viva_noise.png)
+
+### 3.4 最坏工艺角上电启动瞬态（`ss/2.97V/-40°C`，无死锁，ViVA XL）
+![ViVA XL Worst-Case Startup](docs/assets/viva_startup.png)
+
+### 3.5 单位增益 1V 大信号阶跃响应（`tt/3.3V/25°C, 20 pF`，ViVA XL）
+![ViVA XL 1V Step Response](docs/assets/viva_step.png)
+
+---
+
+## 4. 27 工艺角全寄生 R+C+CC 后仿签核指标汇总（$C_L = 20\text{ pF}$）
 
 覆盖全部 27 个核心 PVT 工艺角：`{tt, ss, ff} × {2.97V, 3.30V, 3.63V} × {-40°C, 25°C, 85°C}`：
 
@@ -56,26 +88,13 @@
 
 ---
 
-## 3. 版图实拍与后仿波形图 / Layout & Post-Layout Results
-
-### 3.1 v3.5 紧凑全 Dummy 版图实拍（完整层 + 隐藏 MIM 透视图）
-![v3.5 Layout Render](docs/assets/2stageAmp_layout_v3.png)
-
-### 3.2 27 工艺角全寄生 R+C+CC 后仿全指标统计
-![27-Corner Post-Layout Signoff](docs/assets/2stageAmp_postlayout_27corners_v3.png)
-
-### 3.3 核心后仿波形（Bode / CMRR & PSRR / Input Noise / Startup / 1V Step）
-![Post-Layout Waveforms](docs/assets/2stageAmp_postlayout_waveforms_v3.png)
-
----
-
-## 4. 仓库目录结构 / Repository Structure
+## 5. 仓库目录结构 / Repository Structure
 
 ```text
 smic18-ahuja-opamp/
 ├── docs/                                         # GitHub Pages 像素风交互展示站
 │   ├── index.html                                # Retro 8-bit/16-bit Pixel-Art Web UI
-│   ├── assets/                                   # Pixel SVG Banner + 高清版图/后仿渲染图
+│   ├── assets/                                   # Pixel Banner + 8 张 Virtuoso/ViVA XL 原生实拍图
 │   └── data/
 │       ├── all_results_v3.json                   # 完整 27 工艺角 + Bode/Noise/Startup/Step 实测后仿数据
 │       └── results_bundle.js                     # 离线/Pages 兼容数据包
@@ -84,7 +103,7 @@ smic18-ahuja-opamp/
 │   └── update_sch_v3.il                          # 原理图 Dummy / 2×2 MIM / 2折电阻同步脚本
 ├── scripts/
 │   ├── run_post_sim.py                           # 并行 27 工艺角 Spectre R+C+CC 后仿签核脚本
-│   └── render_screenshots_v3.py                  # GDSII + JSON 高分辨图表渲染脚本
+│   └── render_screenshots_v3.py                  # GDSII + JSON 辅助渲染脚本
 ├── constraints/
 │   └── layout_matching.json                      # 模拟版图匹配、共质心、Dummy 与隔离约束契约
 ├── reports/
@@ -95,20 +114,7 @@ smic18-ahuja-opamp/
 
 ---
 
-## 5. 复现说明与工艺 IP 声明 / Reproduction & Foundry IP Notice
+## 6. 复现说明与工艺 IP 声明 / Reproduction & Foundry IP Notice
 
 > [!IMPORTANT]
-> **Foundry NDA / IP Compliance**：本开源仓库**不包含**任何受保密协议约束的代工厂 PDK 文件（模型库 `.scs`、Calibre DRC/LVS/PEX 规则文件、工艺层映射、OA 单元库或包含代工厂 PCell 掩膜几何的 `.gds` 文件）。仓库仅开源作者原创的电路拓扑与匹配约束、Virtuoso SKILL 自动化脚本、Spectre 仿真与可视化脚本、脱敏后的仿真数据与结果渲染图。
-
-若您本地具备合法授权的 SMIC 0.18 μm (`smic18mmrf`) PDK、Cadence Virtuoso IC618、Spectre 及 Mentor Calibre 环境，可按如下步骤复现：
-
-1. **同步原理图 Dummy 与参数**：在 Virtuoso CIW 中加载 `skill/update_sch_v3.il`。
-2. **一键生成 v3.5 全 Dummy 版图**：在 Virtuoso CIW 中加载 `skill/build_2stageAmp_layout_v3.il`。
-3. **运行 Calibre DRC / LVS / xRC (R+C+CC)**：导出 GDS 与提取网表 `2stageAmp.pex.scs`。
-4. **运行 27 工艺角全寄生后仿**：
-   ```bash
-   export PDK_MODEL_FILE=/path/to/smic18mmrf_model.scs
-   export PEX_NETLIST=/path/to/2stageAmp.pex.scs
-   python3 scripts/run_post_sim.py
-   ```
-5. **本地预览像素风 Web UI**：直接用浏览器打开 [`docs/index.html`](docs/index.html) 即可离线体验完整交互界面！
+> **Foundry NDA / IP Compliance**：本开源仓库**不包含**任何受保密协议约束的代工厂 PDK 文件（模型库 `.scs`、Calibre DRC/LVS/PEX 规则文件、工艺层映射、OA 单元库或 `.gds` 文件）。仓库仅开源作者原创的电路拓扑与匹配约束、Virtuoso SKILL 自动化脚本、Spectre 仿真脚本、脱敏后的仿真数据与 Virtuoso/ViVA 原生实拍图。

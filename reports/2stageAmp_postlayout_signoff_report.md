@@ -5,16 +5,27 @@
 
 ---
 
-## 0. v3.5 版图实拍与后仿全指标总览图
+## 0. Cadence Virtuoso (`Shift+F`) 与 ViVA XL 原生实拍总览
 
-### 紧凑规整全 Dummy 版图实拍（完整层视图 + 隐藏 MIM 透视图）
-![IP/2stageAmp v3.5 紧凑规整全 Dummy 版图实拍](../docs/assets/2stageAmp_layout_v3.png)
+### 0.1 Virtuoso Layout — `Shift+F` 全层次全层展示
+![Virtuoso Layout Shift+F Full](../docs/assets/virtuoso_layout_shiftF_full.png)
 
-### 27 工艺角全寄生 R+C+CC 后仿全指标签核图
-![IP/2stageAmp v3.5 27 工艺角全寄生 R+C+CC 后仿全指标签核图](../docs/assets/2stageAmp_postlayout_27corners_v3.png)
+### 0.2 Virtuoso Layout — `Shift+F` 隐藏顶层 MIM/M5/M6 透视展示
+![Virtuoso Layout Shift+F No-MIM](../docs/assets/virtuoso_layout_shiftF_nomim.png)
 
-### 后仿核心波形全集（Bode / CMRR & PSRR / Noise / Startup / 1V Step）
-![IP/2stageAmp v3.5 后仿核心波形全集](../docs/assets/2stageAmp_postlayout_waveforms_v3.png)
+### 0.3 Virtuoso Schematic — 完整原理图（含全部 11 组 LVS 同步 Dummy）
+![Virtuoso Schematic](../docs/assets/virtuoso_schematic.png)
+
+### 0.4 ViVA XL — 27 工艺角全寄生 R+C+CC 开环 Bode 幅相
+![ViVA XL 27-Corner Bode](../docs/assets/viva_bode_27corners.png)
+
+### 0.5 ViVA XL — CMRR / PSRR+ / PSRR-
+![ViVA XL CMRR PSRR](../docs/assets/viva_cmrr_psrr.png)
+
+### 0.6 ViVA XL — 输入等效噪声 PSD / 最坏角上电启动 / 1V 阶跃响应
+![ViVA XL Noise](../docs/assets/viva_noise.png)
+![ViVA XL Startup](../docs/assets/viva_startup.png)
+![ViVA XL 1V Step](../docs/assets/viva_step.png)
 
 ---
 
